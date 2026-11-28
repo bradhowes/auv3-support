@@ -104,11 +104,19 @@ public:
    block. Applying it as-is would change the gain in steps at block boundaries, which is audible as zipper noise. Instead,
    interpolate per frame from the gain used at the end of the previous block to the current value, so the gain moves
    smoothly across the block.
+
+   When the host renders without a `pullInputBlock`, `EventProcessor` passes input buffers whose pointers are all null.
+   There is nothing to scale in that case, so the output is silence.
    */
   void doRendering(NSInteger, DSPHeaders::BusBuffers ins, DSPHeaders::BusBuffers outs, AUAudioFrameCount frameCount) noexcept {
     auto startGain = lastGain_;
     auto endGain = gain_.frameValue();
     lastGain_ = endGain;
+
+    if (ins.size() == 0 || ins[0] == nullptr) [[unlikely]] {
+      outs.clear(frameCount);
+      return;
+    }
 
     if (startGain == endGain) {
       for (auto channelIndex = 0; channelIndex < ins.size(); ++channelIndex) {
