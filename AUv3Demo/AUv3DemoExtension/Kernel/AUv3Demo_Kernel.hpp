@@ -99,14 +99,35 @@ public:
 
   /**
    Entry point for rendering processing of this kernel.
+
+   Parameter ramps in `EventProcessor` advance once per render call, so `gain_.frameValue()` is constant for a whole
+   block. Applying it as-is would change the gain in steps at block boundaries, which is audible as zipper noise. Instead,
+   interpolate per frame from the gain used at the end of the previous block to the current value, so the gain moves
+   smoothly across the block.
    */
   void doRendering(NSInteger, DSPHeaders::BusBuffers ins, DSPHeaders::BusBuffers outs, AUAudioFrameCount frameCount) noexcept {
-    auto gain = gain_.frameValue();
+    auto startGain = lastGain_;
+    auto endGain = gain_.frameValue();
+    lastGain_ = endGain;
+
+    if (startGain == endGain) {
+      for (auto channelIndex = 0; channelIndex < ins.size(); ++channelIndex) {
+        auto in = ins[channelIndex];
+        auto out = outs[channelIndex];
+        for (auto frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
+          out[frameIndex] = in[frameIndex] * endGain;
+        }
+      }
+      return;
+    }
+
+    // Reach `endGain` exactly on the last frame of the block.
+    auto step = (endGain - startGain) / AUValue(frameCount);
     for (auto channelIndex = 0; channelIndex < ins.size(); ++channelIndex) {
       auto in = ins[channelIndex];
       auto out = outs[channelIndex];
       for (auto frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
-        out[frameIndex] = in[frameIndex] * gain;
+        out[frameIndex] = in[frameIndex] * (startGain + step * AUValue(frameIndex + 1));
       }
     }
   }
@@ -157,7 +178,18 @@ private:
 
   AUv3Demo_Kernel(const AUv3Demo_Kernel&) = delete;
 
+  /**
+   Notification from `EventProcessor` that rendering has started or stopped. Any ramp is cancelled at this point, so
+   start the next block at the current gain instead of interpolating from a stale value.
+
+   @param rendering true if rendering has started
+   */
+  void doRenderingStateChanged(bool) noexcept { lastGain_ = gain_.frameValue(); }
+
   DSPHeaders::Parameters::Float gain_{AUv3Demo_ParameterAddress::gain};
+
+  /// The gain applied to the last frame of the previous block. Only used by the render thread or when not rendering.
+  AUValue lastGain_{gain_.frameValue()};
 
   std::string name_;
 };
