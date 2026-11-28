@@ -1,5 +1,5 @@
 {
-  "originHash" : "28bb0337038512f6527cca0260f6f3f1836e75dd1780a58afe201fa156e84b49",
+  "originHash" : "7426cad1f9e2024191b900e65cb304059cd054434498becf84f9dae44ac03d7c",
   "pins" : [
     {
       "identity" : "brh-segmented-control",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bradhowes/DSPHeaders",
       "state" : {
-        "revision" : "26b09318e6fa8655e038d5b75ba721d6e77121ae",
-        "version" : "1.7.1"
+        "revision" : "5340a13ec678a48144cc7b28e8d037a6f82e8c95",
+        "version" : "1.7.2"
       }
     },
     {

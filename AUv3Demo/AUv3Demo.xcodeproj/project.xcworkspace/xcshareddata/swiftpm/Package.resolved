@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bradhowes/DSPHeaders",
       "state" : {
-        "revision" : "2f4ae15aa87f516abed06bb95e714efa9fafb51d",
-        "version" : "1.5.0"
+        "revision" : "5340a13ec678a48144cc7b28e8d037a6f82e8c95",
+        "version" : "1.7.2"
       }
     },
     {
@@ -161,15 +161,6 @@
       "state" : {
         "revision" : "4799286537280063c85a32f09884cfbca301b1a1",
         "version" : "602.0.0"
-      }
-    },
-    {
-      "identity" : "typedfullstate",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/bradhowes/typedfullstate",
-      "state" : {
-        "revision" : "3cf4b5c54c6be84fb9bc126156d0c4942aa01e6c",
-        "version" : "1.1.0"
       }
     },
     {
