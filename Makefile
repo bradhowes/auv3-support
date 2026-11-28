@@ -2,7 +2,11 @@ PLATFORM_IOS = iOS Simulator,name=iPad mini (A17 Pro)
 PLATFORM_MACOS = macOS
 XCCOV = xcrun xccov view --report --only-targets
 SCHEME = auv3-support-Package
-BUILD_FLAGS = -skipMacroValidation -skipPackagePluginValidation -enableCodeCoverage YES -scheme $(SCHEME)
+BUILD_FLAGS = -skipMacroValidation \
+	      -skipPackagePluginValidation \
+	      -enableCodeCoverage YES \
+	      -collect-test-diagnostics never \
+	      -scheme $(SCHEME)
 
 default: report
 
