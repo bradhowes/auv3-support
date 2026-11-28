@@ -37,6 +37,17 @@ public final class AudioUnitAdapter: AUAudioUnit, @unchecked Sendable {
     return bus
   }
 
+  /**
+   Determine if the kernel can render using the given format. The kernel treats each buffer in an `AudioBufferList` as
+   holding samples for a single channel of `AUValue` (Float32) values, so only deinterleaved Float32 is acceptable.
+
+   - parameter format: the format to check
+   - returns: true if the format is supported
+   */
+  static func isSupported(format: AVAudioFormat) -> Bool {
+    format.commonFormat == .pcmFormatFloat32 && !format.isInterleaved
+  }
+
   public enum Failure: Swift.Error {
     case statusError(OSStatus)
     case unableToInitialize(String)
@@ -206,6 +217,22 @@ extension AudioUnitAdapter {
   }
 
   /**
+   Reject bus formats that the kernel cannot render, such as interleaved or integer samples. The superclass refuses any
+   change while render resources are allocated.
+
+   - parameter format: the proposed format
+   - parameter bus: the bus whose format would change
+   - returns: true if the change is allowed
+   */
+  override public func shouldChange(to format: AVAudioFormat, for bus: AUAudioUnitBus) -> Bool {
+    guard Self.isSupported(format: format) else {
+      log.info("shouldChange - rejecting unsupported format: \(format)")
+      return false
+    }
+    return super.shouldChange(to: format, for: bus)
+  }
+
+  /**
    Take notice of input/output bus formats and prepare for rendering. If there are any errors getting things ready,
    routine should `setRenderResourcesAllocated(false)`.
    */
@@ -214,6 +241,11 @@ extension AudioUnitAdapter {
 
     guard let kernel else {
       throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioUnitErr_FailedInitialization), userInfo: nil)
+    }
+
+    guard Self.isSupported(format: inputBus.format), Self.isSupported(format: outputBus.format) else {
+      setRenderResourcesAllocated(false)
+      throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioUnitErr_FormatNotSupported), userInfo: nil)
     }
 
     if outputBus.format.channelCount != inputBus.format.channelCount {
