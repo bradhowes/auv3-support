@@ -49,6 +49,7 @@ struct EngineFeatureTests {
       $0.simplePlayEngine.stop = { stopCalled = true }
       $0.simplePlayEngine.setSampleLoop = { _ in true }
       $0.simplePlayEngine.connectEffect = { _ in }
+      $0.simplePlayEngine.playbackStateChanges = { AsyncStream { $0.finish() } }
     }
 
     let audioUnit = AVAudioUnitDelay()
@@ -59,6 +60,40 @@ struct EngineFeatureTests {
     }
 
     #expect(stopCalled)
+  }
+
+  @Test func engineStoppingPlaybackUpdatesState() async throws {
+    let (playbackStateChanges, continuation) = AsyncStream.makeStream(of: Bool.self)
+    let store = TestStore(initialState: EngineFeature.State.init()) {
+      EngineFeature()
+    } withDependencies: {
+      $0.simplePlayEngine.stop = {}
+      $0.simplePlayEngine.setSampleLoop = { _ in true }
+      $0.simplePlayEngine.connectEffect = { _ in }
+      $0.simplePlayEngine.startStop = { true }
+      $0.simplePlayEngine.setBypass = { _ in }
+      $0.simplePlayEngine.playbackStateChanges = { playbackStateChanges }
+    }
+
+    await store.send(.connectEffect(AVAudioUnitDelay(), .sample1)) {
+      $0.isEnabled = true
+    }
+    await store.send(.playButtonTapped) {
+      $0.isPlaying = true
+    }
+    await store.send(.bypassButtonTapped) {
+      $0.isBypassed = true
+    }
+
+    // The engine stops on its own, such as after an audio interruption, so the play and bypass buttons reset.
+    continuation.yield(false)
+    await store.receive(\.playbackStateChanged, false) {
+      $0.isPlaying = false
+      $0.isBypassed = false
+    }
+
+    continuation.finish()
+    await store.finish()
   }
 
   @Test func connectEffectBadSampleLoop() async throws {

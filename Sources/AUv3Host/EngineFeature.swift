@@ -25,7 +25,10 @@ public struct EngineFeature {
     case bypassButtonTapped
     case playButtonTapped
     case connectEffect(AVAudioUnit, SampleLoop)
+    case playbackStateChanged(Bool)
   }
+
+  private enum CancelID { case playbackState }
 
   @Dependency(\.simplePlayEngine) var engine
 
@@ -52,6 +55,16 @@ public struct EngineFeature {
           }
         }
         return .none
+
+      case let .playbackStateChanged(isPlaying):
+        // The engine changed playback on its own, such as stopping after an audio interruption.
+        state.isPlaying = isPlaying
+        if !isPlaying {
+          withAnimation(.smooth) {
+            state.isBypassed = false
+          }
+        }
+        return .none
       }
     }
   }
@@ -72,7 +85,13 @@ public struct EngineFeature {
     engine.connectEffect(audioUnit)
     state.isEnabled = true
 
-    return .none
+    // Keep the play button in sync when the engine stops playback by itself.
+    return .run { [engine] send in
+      for await isPlaying in engine.playbackStateChanges() {
+        await send(.playbackStateChanged(isPlaying))
+      }
+    }
+    .cancellable(id: CancelID.playbackState, cancelInFlight: true)
   }
 }
 

@@ -15,6 +15,7 @@ struct SimplePlayEngineClient: @unchecked Sendable {
   var stop: () -> Void
   var startStop: () -> Bool
   var setBypass: (_ bypass: Bool) -> Void
+  var playbackStateChanges: () -> AsyncStream<Bool>
 }
 
 extension SimplePlayEngineClient {
@@ -27,7 +28,8 @@ extension SimplePlayEngineClient {
       start: { engine.start() },
       stop: { engine.stop() },
       startStop: { engine.startStop() },
-      setBypass: { engine.setBypass($0) }
+      setBypass: { engine.setBypass($0) },
+      playbackStateChanges: { engine.playbackStateChanges() }
     )
   }
 
@@ -40,7 +42,8 @@ extension SimplePlayEngineClient {
       start: { engine.start() },
       stop: { engine.stop() },
       startStop: { engine.startStop() },
-      setBypass: { engine.setBypass($0) }
+      setBypass: { engine.setBypass($0) },
+      playbackStateChanges: { engine.playbackStateChanges() }
     )
   }
 
@@ -52,7 +55,11 @@ extension SimplePlayEngineClient {
       start: { reportIssue("SimplePlayEngineClient.start is unimplemented") },
       stop: { reportIssue("SimplePlayEngineClient.stop is unimplemented") },
       startStop: { reportIssue("SimplePlayEngineClient.startStop is unimplemented"); return false },
-      setBypass: { _ in reportIssue("SimplePlayEngineClient.setBypass is unimplemented") }
+      setBypass: { _ in reportIssue("SimplePlayEngineClient.setBypass is unimplemented") },
+      playbackStateChanges: {
+        reportIssue("SimplePlayEngineClient.playbackStateChanges is unimplemented")
+        return AsyncStream { $0.finish() }
+      }
     )
   }
 }

@@ -21,8 +21,7 @@ public enum SampleLoop: String {
  */
 public final class SimplePlayEngine: @unchecked Sendable {
 
-  /// Internal rather than private so that tests can post engine notifications for it.
-  let engine = AVAudioEngine()
+  private let engine = AVAudioEngine()
   private let player = AVAudioPlayerNode()
   private let stateChangeQueue = DispatchQueue(
     label: "SimplePlayEngine.stateChangeQueue",
@@ -39,6 +38,8 @@ public final class SimplePlayEngine: @unchecked Sendable {
   /// a configuration change or an audio interruption.
   private var isPlaying: Bool = false
   private var isSessionActive: Bool = false
+  /// Subscribers to `playbackStateChanges()`.
+  private var playbackStateContinuations: [UUID: AsyncStream<Bool>.Continuation] = [:]
 
   private var notificationObservers: [NSObjectProtocol] = []
 
@@ -61,6 +62,25 @@ public final class SimplePlayEngine: @unchecked Sendable {
 
   deinit {
     notificationObservers.forEach { NotificationCenter.default.removeObserver($0) }
+    playbackStateContinuations.values.forEach { $0.finish() }
+  }
+
+  /**
+   Obtain a stream of playback state changes that the engine makes on its own, such as stopping because the engine
+   failed to start or because an audio interruption ended without permission to resume. Changes requested through
+   `start`, `stop`, or `startStop` are not reported since the caller already knows about them.
+
+   - returns: stream that yields the new playback state
+   */
+  public func playbackStateChanges() -> AsyncStream<Bool> {
+    let (stream, continuation) = AsyncStream.makeStream(of: Bool.self, bufferingPolicy: .bufferingNewest(1))
+    let id = UUID()
+    continuation.onTermination = { [weak self] _ in
+      guard let self else { return }
+      self.stateChangeQueue.async { self.playbackStateContinuations[id] = nil }
+    }
+    stateChangeQueue.sync { playbackStateContinuations[id] = continuation }
+    return stream
   }
 
   /**
@@ -251,8 +271,8 @@ extension SimplePlayEngine {
         try engine.start()
       } catch {
         log.error("updatePlayback END - could not start engine: \(error)")
-        isPlaying = false
         updateAudioSession(active: false)
+        playbackStopped()
         return
       }
     }
@@ -265,6 +285,14 @@ extension SimplePlayEngine {
     }
 
     log.info("updatePlayback END - playing")
+  }
+
+  /// Record that playback stopped without being asked to, and tell subscribers so that they can update.
+  private func playbackStopped() {
+    dispatchPrecondition(condition: .onQueue(stateChangeQueue))
+    guard isPlaying else { return }
+    isPlaying = false
+    playbackStateContinuations.values.forEach { $0.yield(false) }
   }
 
   /// Stop the player and engine without changing `isPlaying`. Stopping the player also drops its scheduled buffers.
@@ -301,19 +329,24 @@ extension SimplePlayEngine {
 
 extension SimplePlayEngine {
 
+  /**
+   Handle a change in the audio hardware configuration, such as a new output route or sample rate. The engine stops
+   itself when this happens, so restart playback if it was requested.
+   */
+  func engineConfigurationChanged() {
+    stateChangeQueue.async {
+      log.info("engine configuration changed")
+      self.stopEngine()
+      self.updatePlayback()
+    }
+  }
+
   private func observeNotifications() {
     let center = NotificationCenter.default
 
-    // The engine stops itself when the audio hardware configuration changes, such as a new output route or sample
-    // rate. Restart playback if it was requested.
     notificationObservers.append(
       center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
-        guard let self else { return }
-        self.stateChangeQueue.async {
-          log.info("engine configuration changed")
-          self.stopEngine()
-          self.updatePlayback()
-        }
+        self?.engineConfigurationChanged()
       }
     )
 
@@ -339,6 +372,8 @@ extension SimplePlayEngine {
             log.info("audio interruption ended - shouldResume: \(shouldResume)")
             if shouldResume {
               self.updatePlayback()
+            } else {
+              self.playbackStopped()
             }
           @unknown default:
             break
