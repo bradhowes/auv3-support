@@ -13,10 +13,16 @@ public enum SampleLoop: String {
 
 /**
  Wrapper around AVAudioEngine that manages its wiring with an AVAudioUnit instance.
+
+ All engine state is only touched on `stateChangeQueue`, a serial queue. This keeps graph changes from racing with
+ starting or stopping the engine: for instance, a `stop()` followed by `connectEffect` always stops the engine before
+ the graph is rewired. Starting and stopping are asynchronous so that the caller does not wait on audio hardware, while
+ wiring changes are synchronous so that callers see their result.
  */
 public final class SimplePlayEngine: @unchecked Sendable {
 
-  private let engine = AVAudioEngine()
+  /// Internal rather than private so that tests can post engine notifications for it.
+  let engine = AVAudioEngine()
   private let player = AVAudioPlayerNode()
   private let stateChangeQueue = DispatchQueue(
     label: "SimplePlayEngine.stateChangeQueue",
@@ -25,15 +31,22 @@ public final class SimplePlayEngine: @unchecked Sendable {
     target: DispatchQueue.global(qos: .userInitiated)
   )
 
-  private var activeEffect: AVAudioUnit? {
-    didSet { wireAudioPath() }
-  }
+  // The following are only accessed on `stateChangeQueue`.
 
-  public var isConnected: Bool { activeEffect != nil }
-  private var buffer: AVAudioPCMBuffer? { didSet { wireAudioPath() } }
-
-  /// True if user commanded engine to play audio loop.
+  private var activeEffect: AVAudioUnit?
+  private var buffer: AVAudioPCMBuffer?
+  /// True if user commanded engine to play audio loop. Playback follows this, including after the engine is stopped by
+  /// a configuration change or an audio interruption.
   private var isPlaying: Bool = false
+  private var isSessionActive: Bool = false
+
+  private var notificationObservers: [NSObjectProtocol] = []
+
+  public var isConnected: Bool { stateChangeQueue.sync { activeEffect != nil } }
+
+  /// True if the audio engine is running. Waits for any pending start or stop to finish.
+  var isRunning: Bool { stateChangeQueue.sync { engine.isRunning } }
+
   private var maximumFramesToRender: AUAudioFrameCount { engine.mainMixerNode.auAudioUnit.maximumFramesToRender }
 
   /**
@@ -42,7 +55,12 @@ public final class SimplePlayEngine: @unchecked Sendable {
   public init() {
     log.info("init BEGIN")
     engine.attach(player)
+    observeNotifications()
     log.info("init END")
+  }
+
+  deinit {
+    notificationObservers.forEach { NotificationCenter.default.removeObserver($0) }
   }
 
   /**
@@ -72,48 +90,34 @@ public final class SimplePlayEngine: @unchecked Sendable {
 
   func setSampleLoopBuffer(_ buffer: AVAudioPCMBuffer) {
     log.info("setSampleLoopBuffer BEGIN")
-    self.buffer = buffer
+    stateChangeQueue.sync {
+      self.buffer = buffer
+      wireAudioPath()
+    }
     log.info("setSampleLoopBuffer END")
-  }
-
-  @discardableResult
-  private func wireAudioPath() -> Bool {
-    log.info("wireAudioPath BEGIN")
-    guard let buffer else {
-      log.info("wireAudioPath END - no sample buffer yet")
-      return false
-    }
-
-    if let activeEffect {
-      log.info("connection audio unit to engine")
-      activeEffect.auAudioUnit.maximumFramesToRender = maximumFramesToRender
-      engine.attach(activeEffect)
-      engine.disconnectNodeOutput(player)
-      engine.connect(player, to: activeEffect, format: buffer.format)
-      engine.connect(activeEffect, to: engine.mainMixerNode, format: buffer.format)
-      engine.prepare()
-    } else {
-      log.info("no audio unit to wire")
-      engine.disconnectNodeOutput(player)
-      engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
-    }
-
-    return true
   }
 }
 
 extension SimplePlayEngine {
 
   /**
-   Install an effect AudioUnit between an audio source and the main output mixer.
+   Install an effect AudioUnit between an audio source and the main output mixer. A previously installed effect is
+   removed from the engine.
 
    - parameter audioUnit: the audio unit to install
    - parameter completion: closure to call when finished
    */
   public func connectEffect(audioUnit: AVAudioUnit, completion: @escaping ((Bool) -> Void) = {_ in}) {
     log.info("connectEffect BEGIN")
-    activeEffect = audioUnit
-    completion(wireAudioPath())
+    let ok = stateChangeQueue.sync {
+      if let previous = activeEffect, previous !== audioUnit {
+        stopEngine()
+        engine.detach(previous)
+      }
+      activeEffect = audioUnit
+      return wireAudioPath()
+    }
+    completion(ok)
     log.info("connectEffect END")
   }
 
@@ -122,10 +126,10 @@ extension SimplePlayEngine {
    */
   public func start() {
     log.info("start BEGIN")
-    self.isPlaying = true
-    activeEffect?.auAudioUnit.shouldBypassEffect = false
     stateChangeQueue.async {
-      self.startPlaying()
+      self.activeEffect?.auAudioUnit.shouldBypassEffect = false
+      self.isPlaying = true
+      self.updatePlayback()
     }
     log.info("start END")
   }
@@ -135,9 +139,9 @@ extension SimplePlayEngine {
    */
   public func stop() {
     log.info("stop BEGIN")
-    self.isPlaying = false
     stateChangeQueue.async {
-      self.stopPlaying()
+      self.isPlaying = false
+      self.updatePlayback()
     }
     log.info("stop END")
   }
@@ -149,10 +153,15 @@ extension SimplePlayEngine {
    */
   public func startStop() -> Bool {
     log.info("startStop BEGIN")
-    if isPlaying {
-      stop()
-    } else {
-      start()
+    // Decide the new state synchronously so that it can be returned, but leave the actual start or stop to happen
+    // asynchronously on the queue like `start` and `stop` do.
+    let isPlaying = stateChangeQueue.sync {
+      self.isPlaying.toggle()
+      if self.isPlaying {
+        self.activeEffect?.auAudioUnit.shouldBypassEffect = false
+      }
+      stateChangeQueue.async { self.updatePlayback() }
+      return self.isPlaying
     }
     log.info("startStop END - \(isPlaying)")
     return isPlaying
@@ -160,42 +169,117 @@ extension SimplePlayEngine {
 
   public func setBypass(_ bypass: Bool) {
     log.info("setBypass BEGIN - \(bypass)")
-    activeEffect?.auAudioUnit.shouldBypassEffect = bypass
+    stateChangeQueue.async {
+      self.activeEffect?.auAudioUnit.shouldBypassEffect = bypass
+    }
     log.info("setBypass END")
   }
 }
 
+// MARK: - Queue-only operations
+
 extension SimplePlayEngine {
 
-  private func startPlaying() {
-    log.info("startPlaying BEGIN")
-    updateAudioSession(active: true)
-    do {
-      try engine.start()
-    } catch {
-      stopPlaying()
-      fatalError("Could not start engine - error: \(error).")
+  /**
+   Connect the player to the main mixer, by way of the active effect if there is one. The engine is stopped while the
+   graph changes, and playback resumes afterwards if it was requested.
+
+   - returns: true if wired, false if there is no sample buffer to play yet
+   */
+  @discardableResult
+  private func wireAudioPath() -> Bool {
+    dispatchPrecondition(condition: .onQueue(stateChangeQueue))
+    log.info("wireAudioPath BEGIN")
+    guard let buffer else {
+      log.info("wireAudioPath END - no sample buffer yet")
+      return false
     }
 
-    beginLoop()
-    player.prepare(withFrameCount: maximumFramesToRender)
-    player.play()
-    log.info("startPlaying END")
+    stopEngine()
+    engine.disconnectNodeOutput(player)
+
+    if let activeEffect {
+      log.info("connection audio unit to engine")
+      if activeEffect.engine == nil {
+        // The maximum frame count can only change while render resources are not allocated.
+        let audioUnit = activeEffect.auAudioUnit
+        if audioUnit.renderResourcesAllocated {
+          audioUnit.deallocateRenderResources()
+        }
+        audioUnit.maximumFramesToRender = maximumFramesToRender
+        engine.attach(activeEffect)
+      } else {
+        engine.disconnectNodeOutput(activeEffect)
+      }
+      engine.connect(player, to: activeEffect, format: buffer.format)
+      engine.connect(activeEffect, to: engine.mainMixerNode, format: buffer.format)
+    } else {
+      log.info("no audio unit to wire")
+      engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
+    }
+
+    engine.prepare()
+    updatePlayback()
+
+    log.info("wireAudioPath END")
+    return true
   }
 
-  private func stopPlaying() {
-    log.info("stopPlaying BEGIN")
+  /**
+   Make the engine and player match `isPlaying`. Safe to call repeatedly, and used to recover after the engine is
+   stopped by something else.
+   */
+  private func updatePlayback() {
+    dispatchPrecondition(condition: .onQueue(stateChangeQueue))
+    log.info("updatePlayback BEGIN - \(self.isPlaying)")
+
+    guard isPlaying else {
+      stopEngine()
+      updateAudioSession(active: false)
+      log.info("updatePlayback END - stopped")
+      return
+    }
+
+    guard let buffer else {
+      log.info("updatePlayback END - no sample buffer yet")
+      return
+    }
+
+    if !engine.isRunning {
+      updateAudioSession(active: true)
+      do {
+        try engine.start()
+      } catch {
+        log.error("updatePlayback END - could not start engine: \(error)")
+        isPlaying = false
+        updateAudioSession(active: false)
+        return
+      }
+    }
+
+    if !player.isPlaying {
+      // Let the player repeat the buffer itself. Rescheduling from a completion handler leaves a gap at the loop point.
+      player.scheduleBuffer(buffer, at: nil, options: .loops)
+      player.prepare(withFrameCount: maximumFramesToRender)
+      player.play()
+    }
+
+    log.info("updatePlayback END - playing")
+  }
+
+  /// Stop the player and engine without changing `isPlaying`. Stopping the player also drops its scheduled buffers.
+  private func stopEngine() {
+    dispatchPrecondition(condition: .onQueue(stateChangeQueue))
     player.stop()
-    engine.stop()
-    updateAudioSession(active: false)
-    log.info("stopPlaying END")
+    if engine.isRunning {
+      engine.stop()
+    }
   }
-}
-
-extension SimplePlayEngine {
 
   private func updateAudioSession(active: Bool) {
-    log.info("updateAudioSession BEGIN")
+    dispatchPrecondition(condition: .onQueue(stateChangeQueue))
+    guard active != isSessionActive else { return }
+    log.info("updateAudioSession BEGIN - \(active)")
 #if os(iOS)
     let session = AVAudioSession.sharedInstance()
     do {
@@ -204,20 +288,65 @@ extension SimplePlayEngine {
       }
       try session.setActive(active)
     } catch {
-      fatalError("Could not set Audio Session active \(active). error: \(error).")
+      log.error("updateAudioSession END - could not set audio session active \(active): \(error)")
+      return
     }
 #endif // os(iOS)
+    isSessionActive = active
     log.info("updateAudioSession END")
   }
+}
 
-  /**
-   Start playing the audio resource and play it again once it is done.
-   */
-  private func beginLoop() {
-    guard let buffer, isPlaying else { return }
-    player.scheduleBuffer(buffer, at: nil) {
-      self.stateChangeQueue.async { self.beginLoop() }
-    }
+// MARK: - Recovery
+
+extension SimplePlayEngine {
+
+  private func observeNotifications() {
+    let center = NotificationCenter.default
+
+    // The engine stops itself when the audio hardware configuration changes, such as a new output route or sample
+    // rate. Restart playback if it was requested.
+    notificationObservers.append(
+      center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
+        guard let self else { return }
+        self.stateChangeQueue.async {
+          log.info("engine configuration changed")
+          self.stopEngine()
+          self.updatePlayback()
+        }
+      }
+    )
+
+#if os(iOS)
+    // Another app or a phone call can interrupt audio. Resume when the system says it is appropriate.
+    notificationObservers.append(
+      center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [weak self] note in
+        guard let self,
+              let typeValue = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: typeValue)
+        else {
+          return
+        }
+        let optionsValue = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+        let shouldResume = AVAudioSession.InterruptionOptions(rawValue: optionsValue).contains(.shouldResume)
+        self.stateChangeQueue.async {
+          switch type {
+          case .began:
+            log.info("audio interruption began")
+            self.stopEngine()
+            self.isSessionActive = false
+          case .ended:
+            log.info("audio interruption ended - shouldResume: \(shouldResume)")
+            if shouldResume {
+              self.updatePlayback()
+            }
+          @unknown default:
+            break
+          }
+        }
+      }
+    )
+#endif // os(iOS)
   }
 }
 

@@ -32,6 +32,57 @@ import Testing
     uat.stop()
     uat.setBypass(false)
   }
+
+  @Test func playingRunsEngine() async throws {
+    _ = try uat.setSampleLoop(.sample1)
+    uat.connectEffect(audioUnit: audioUnit) { ok in #expect(ok) }
+    #expect(uat.startStop() == true)
+    #expect(uat.isRunning)
+    #expect(uat.startStop() == false)
+    #expect(!uat.isRunning)
+  }
+
+  @Test func replacingEffectDetachesPrevious() async throws {
+    _ = try uat.setSampleLoop(.sample1)
+    uat.connectEffect(audioUnit: audioUnit) { ok in #expect(ok) }
+    #expect(audioUnit.engine === uat.engine)
+
+    let replacement = AVAudioUnitDelay()
+    uat.connectEffect(audioUnit: replacement) { ok in #expect(ok) }
+    #expect(audioUnit.engine == nil)
+    #expect(replacement.engine === uat.engine)
+  }
+
+  @Test func reconnectingSameEffect() async throws {
+    _ = try uat.setSampleLoop(.sample1)
+    uat.connectEffect(audioUnit: audioUnit) { ok in #expect(ok) }
+    uat.connectEffect(audioUnit: audioUnit) { ok in #expect(ok) }
+    #expect(audioUnit.engine === uat.engine)
+  }
+
+  @Test func rewiringWhilePlayingKeepsPlaying() async throws {
+    _ = try uat.setSampleLoop(.sample1)
+    #expect(uat.startStop() == true)
+    uat.connectEffect(audioUnit: audioUnit) { ok in #expect(ok) }
+    #expect(uat.isRunning)
+    uat.stop()
+    #expect(!uat.isRunning)
+  }
+
+  @Test func restartsAfterConfigurationChange() async throws {
+    _ = try uat.setSampleLoop(.sample1)
+    uat.connectEffect(audioUnit: audioUnit) { ok in #expect(ok) }
+    uat.start()
+    #expect(uat.isRunning)
+
+    // The engine stops itself on a configuration change. Playback was requested, so it must start again.
+    uat.engine.stop()
+    NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: uat.engine)
+    #expect(uat.isRunning)
+
+    uat.stop()
+    #expect(!uat.isRunning)
+  }
 }
 
 @Test func missingAudioFileFromBundle() throws {
