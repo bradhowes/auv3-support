@@ -59,6 +59,8 @@ public struct HostFeature {
     case presetButtonTapped(Int)
     case presets(PresetsFeature.Action)
     case renameButtonTapped
+    case setupAudioUnit
+    case setupPresets
     case updateButtonTapped
     case versionButtonTapped
   }
@@ -82,6 +84,12 @@ public struct HostFeature {
       case .presetButtonTapped(let number): return .send(.presets(.presetNumberSelected(number)))
       case .presets: return .none
       case .renameButtonTapped: return .send(.presets(.renameButtonTapped))
+      case .setupAudioUnit:
+        guard let audioUnit = state.audioUnit else { return .none }
+        return .send(.engine(.connectEffect(audioUnit, state.sampleLoop)))
+      case .setupPresets:
+        guard let audioUnit = state.audioUnit else { return .none }
+        return .send(.presets(.setSource(audioUnit.auAudioUnit)))
       case .updateButtonTapped: return .send(.presets(.updateButtonTapped))
       case .versionButtonTapped: return visitAppStore(&state)
       }
@@ -114,10 +122,12 @@ extension HostFeature {
       state.showNotice = true
     }
 
-    return .merge(
-      .send(.engine(.connectEffect(payload.audioUnit, state.sampleLoop))),
-      .send(.presets(.setSource(payload.audioUnit.auAudioUnit)))
-    )
+    // Audio graph setup can re-enter the main run loop. Commit the loaded
+    // controller first so SwiftUI cannot redraw with the previous host state.
+    return .run { send in
+      await send(.setupAudioUnit)
+      await send(.setupPresets)
+    }
   }
 
   private func visitAppStore(_ state: inout State) -> Effect<Action> {

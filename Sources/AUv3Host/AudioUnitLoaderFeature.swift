@@ -115,7 +115,11 @@ extension AudioUnitLoaderFeature {
 
   private static func maxWaitTask(duration: Duration, send: Send<Action>) async {
     log.info("maxWaitTask BEGIN - \(duration)")
-    try? await Task.sleep(for: duration)
+    do {
+      try await Task.sleep(for: duration)
+    } catch {
+      return
+    }
     await send(.maxWaitReached)
     log.info("maxWaitTask END")
   }
@@ -128,7 +132,7 @@ extension AudioUnitLoaderFeature {
     // NOTE: the Apple demo code for AUv3 does not perform a query. It just immediately attempts to instantiate a component.
     // The code below was necessary when there was a race with the OS noticing the app extension. It could be legacy but it
     // still works.
-    while true {
+    while !Task.isCancelled {
       let components = avAudioComponentsClient.query(componentDescription)
       if !components.isEmpty {
         do {
@@ -147,7 +151,11 @@ extension AudioUnitLoaderFeature {
         }
         break
       }
-      try? await Task.sleep(for: .milliseconds(100))
+      do {
+        try await Task.sleep(for: .milliseconds(100))
+      } catch {
+        return
+      }
     }
   }
 }
