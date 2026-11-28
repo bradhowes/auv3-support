@@ -192,7 +192,7 @@ private:
 
    @param rendering true if rendering has started
    */
-  void doRenderingStateChanged(bool) noexcept { lastGain_ = gain_.frameValue(); }
+  void doRenderingStateChanged(bool rendering) noexcept { lastGain_ = gain_.frameValue(); }
 
   DSPHeaders::Parameters::Float gain_{AUv3Demo_ParameterAddress::gain};
 
