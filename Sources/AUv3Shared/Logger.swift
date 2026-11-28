@@ -40,8 +40,13 @@ public struct Logger: Sendable {
 
 #else
 
+  /// Release builds drop debug and info messages, but keep errors and faults so that failures can still be diagnosed.
   @inlinable @inline(__always)
-  public func log(level: OSLogType = .default, _ string: @autoclosure () -> String) {}
+  public func log(level: OSLogType = .default, _ string: @autoclosure () -> String) {
+    guard level == .error || level == .fault else { return }
+    let message = string()
+    self.logger.log(level: level, "\(message, privacy: .public)")
+  }
 
 #endif
 
