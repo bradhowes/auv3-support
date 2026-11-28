@@ -257,6 +257,13 @@ extension AudioUnitAdapter {
       throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioUnitErr_FailedInitialization), userInfo: nil)
     }
 
+    // The kernel does not resample, so input samples must already be at the output sample rate. This cannot be enforced
+    // in `shouldChange(to:for:)` since hosts change bus formats one at a time.
+    if outputBus.format.sampleRate != inputBus.format.sampleRate {
+      setRenderResourcesAllocated(false)
+      throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioUnitErr_FormatNotSupported), userInfo: nil)
+    }
+
     // Acquire the sample rate and additional format parameter from the output bus we write output to. The host can
     // change the format at will before calling allocateRenderResources.
     kernel.setRenderingFormat(outputBusses.count, outputBus.format, maximumFramesToRender)
