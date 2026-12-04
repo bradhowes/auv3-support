@@ -1,7 +1,9 @@
 #pragma once
 
+#import <Accelerate/Accelerate.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <string>
+#import <vector>
 #import <swift/bridging>
 
 #import <DSPHeaders/EventProcessor.hpp>
@@ -52,7 +54,8 @@ public:
    */
   inline void setRenderingFormat(NSInteger busCount, AVAudioFormat* _Nonnull format,
                                  AUAudioFrameCount maxFramesToRender) {
-    super::setRenderingFormat(busCount, format, maxFramesToRender);
+    super::setRenderingFormat(busCount, format, maxFramesToRender, 0.050); // 0.015);
+    gainValues_.resize(maxFramesToRender);
   }
 
   /**
@@ -100,43 +103,30 @@ public:
   /**
    Entry point for rendering processing of this kernel.
 
-   Parameter ramps in `EventProcessor` advance once per render call, so `gain_.frameValue()` is constant for a whole
-   block. Applying it as-is would change the gain in steps at block boundaries, which is audible as zipper noise. Instead,
-   interpolate per frame from the gain used at the end of the previous block to the current value, so the gain moves
-   smoothly across the block.
+   When enabled, parameters can ramp in `EventProcessor` to eliminate audio glitches or "pops'. When ramping, each
+   `gain_.rampingFrameValue()` is meant to be used for all channels at the same frame index. One could increment a frame
+   index over the frameCount range and then inside the loop iterate over the channels in order to use the same gain value.
+   Here, we instead fill an array with the results from `gain_.rampingFrameValue()` and then do a vectored multiply of the
+   input samples with the gain array to generate the output samples.
 
    When the host renders without a `pullInputBlock`, `EventProcessor` passes input buffers whose pointers are all null.
    There is nothing to scale in that case, so the output is silence.
    */
   void doRendering(NSInteger, DSPHeaders::BusBuffers ins, DSPHeaders::BusBuffers outs, AUAudioFrameCount frameCount) noexcept {
-    auto startGain = lastGain_;
-    auto endGain = gain_.frameValue();
-    lastGain_ = endGain;
-
     if (ins.size() == 0 || ins[0] == nullptr) [[unlikely]] {
       outs.clear(frameCount);
       return;
     }
 
-    if (startGain == endGain) {
-      for (auto channelIndex = 0; channelIndex < ins.size(); ++channelIndex) {
-        auto in = ins[channelIndex];
-        auto out = outs[channelIndex];
-        for (auto frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
-          out[frameIndex] = in[frameIndex] * endGain;
-        }
-      }
-      return;
+    for (auto frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
+      gainValues_[frameIndex] = gain_.rampingFrameValue();
     }
 
-    // Reach `endGain` exactly on the last frame of the block.
-    auto step = (endGain - startGain) / AUValue(frameCount);
     for (auto channelIndex = 0; channelIndex < ins.size(); ++channelIndex) {
-      auto in = ins[channelIndex];
-      auto out = outs[channelIndex];
-      for (auto frameIndex = 0; frameIndex < frameCount; ++frameIndex) {
-        out[frameIndex] = in[frameIndex] * (startGain + step * AUValue(frameIndex + 1));
-      }
+      vDSP_vmul(ins[channelIndex], 1,
+                gainValues_.data(), 1,
+                outs[channelIndex], 1,
+                frameCount);
     }
   }
 
@@ -184,20 +174,8 @@ private:
     registerParameters({gain_});
   }
 
-  AUv3Demo_Kernel(const AUv3Demo_Kernel&) = delete;
-
-  /**
-   Notification from `EventProcessor` that rendering has started or stopped. Any ramp is cancelled at this point, so
-   start the next block at the current gain instead of interpolating from a stale value.
-
-   @param rendering true if rendering has started
-   */
-  void doRenderingStateChanged(bool rendering) noexcept { lastGain_ = gain_.frameValue(); }
-
   DSPHeaders::Parameters::Float gain_{AUv3Demo_ParameterAddress::gain};
-
-  /// The gain applied to the last frame of the previous block. Only used by the render thread or when not rendering.
-  AUValue lastGain_{gain_.frameValue()};
+  std::vector<AUValue> gainValues_{};
 
   std::string name_;
 };

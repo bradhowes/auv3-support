@@ -12,7 +12,7 @@ let package = Package(
   ],
   dependencies: [
     .package(url: "https://github.com/bradhowes/brh-segmented-control", from: "1.0.5"),
-    .package(url: "https://github.com/bradhowes/DSPHeaders", from: "1.7.3"),
+    .package(url: "https://github.com/bradhowes/DSPHeaders", from: "2.1.0"),
     .package(url: "https://github.com/apple/swift-docc-plugin", from: "1.0.0"),
     .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.20.0"),
     // .package(path: "../DSPHeaders")
