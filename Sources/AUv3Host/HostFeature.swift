@@ -173,6 +173,7 @@ public struct HostView: View {
         AudioUnitLoaderView(store: store.scope(state: \.loader, action: \.loader))
         if let auViewController = store.auViewController {
           EmbeddedViewController(auViewController: auViewController)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         Button(store.version) { store.send(.versionButtonTapped) }
           .tint(store.themeLabelColor)
