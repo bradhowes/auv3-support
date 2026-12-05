@@ -1,5 +1,5 @@
 {
-  "originHash" : "e6cce2c8dd2578ba0e08a1a97b1f7b6d072ee84bd7ccb937bb034237fe8e35e7",
+  "originHash" : "68edcc1488fa58356fd4c29aa9b2990dce0ed05818c0cea328847e6deb803040",
   "pins" : [
     {
       "identity" : "auv3controls",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bradhowes/brh-segmented-control",
       "state" : {
-        "revision" : "15a3bea1c993723b5f290d8ab4ff1061796dd97b",
-        "version" : "1.0.7"
+        "revision" : "e4875d67fe2a668dcc7224c89ee49dd015f7f00d",
+        "version" : "1.0.9"
       }
     },
     {
