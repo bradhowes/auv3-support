@@ -23,7 +23,11 @@ struct ViewControllerFactory: HostingControllerFactory {
     else {
       fatalError("failed to get gain parameter")
     }
-    return .init(rootView: .init(gain: gain))
+    // Editing a value means the factory preset no longer describes the current settings, so clear it. A user preset
+    // stays current so that the user can choose 'Update' to save the changes.
+    return .init(rootView: .init(gain: gain) { [weak audioUnit] in
+      audioUnit?.clearCurrentPresetIfFactoryPreset()
+    })
   }
 }
 

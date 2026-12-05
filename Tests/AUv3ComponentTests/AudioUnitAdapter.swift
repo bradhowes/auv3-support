@@ -7,7 +7,7 @@ import Testing
 private struct MockParameterSource: ParameterSource {
   let parameterTree = AUParameterTree.createTree(withChildren: [])
   let factoryPresets: [AUAudioUnitPreset] = []
-  let parameters: [AUParameter] = []
+  let parameters: [AUParameterAddress: AUParameter] = [:]
   func useFactoryPreset(_ preset: AUAudioUnitPreset) {}
 }
 
@@ -55,6 +55,82 @@ private struct MockKernel: AudioRenderer {
     let error = #expect(throws: NSError.self) { try audioUnit.allocateRenderResources() }
     #expect(error?.code == Int(kAudioUnitErr_FormatNotSupported))
     #expect(!audioUnit.renderResourcesAllocated)
+  }
+}
+
+/// Holds parameter values so that the AUParameterTree reads back what was written.
+private final class ParameterStorage: @unchecked Sendable {
+  var values: [AUParameterAddress: AUValue] = [:]
+}
+
+private struct StoringKernel: AudioRenderer {
+  let storage = ParameterStorage()
+  func getParameterValueObserverBlock() -> AUImplementorValueObserver {
+    { [storage] parameter, value in storage.values[parameter.address] = value }
+  }
+  func getParameterValueProviderBlock() -> AUImplementorValueProvider {
+    { [storage] parameter in storage.values[parameter.address] ?? 0.0 }
+  }
+  func setRenderingFormat(_ busCount: Int, _ format: AVAudioFormat, _ maxFramesToRender: AUAudioFrameCount) {}
+  func deallocateRenderResources() {}
+  func bridge() -> DSPHeaders.TypeErasedKernel { .init() }
+  func getBypass() -> Bool { false }
+  func setBypass(_ bypass: Bool) {}
+}
+
+private final class GainParameterSource: ParameterSource {
+  let gain = AUParameterTree.createParameter(
+    withIdentifier: "gain", name: "Gain", address: 1, min: 0.0, max: 1.0, unit: .generic, unitName: nil,
+    flags: [.flag_IsReadable, .flag_IsWritable], valueStrings: nil, dependentParameters: nil
+  )
+  let presetValues: [AUValue] = [0.25, 0.5]
+  let factoryPresets: [AUAudioUnitPreset] = [.init(number: 0, name: "Default"), .init(number: 1, name: "Half")]
+  let parameterTree: AUParameterTree
+  var parameters: [AUParameterAddress: AUParameter] { [gain.address: gain] }
+
+  init() {
+    parameterTree = AUParameterTree.createTree(withChildren: [gain])
+  }
+
+  func useFactoryPreset(_ preset: AUAudioUnitPreset) { gain.value = presetValues[preset.number] }
+}
+
+@Suite struct AudioUnitAdapterStateTests {
+
+  private func makeAudioUnit() throws -> (AudioUnitAdapter, GainParameterSource) {
+    let acd = AudioComponentDescription(
+      componentType: kAudioUnitType_Effect,
+      componentSubType: 0x74657374, // 'test'
+      componentManufacturer: 0x42524148, // 'BRAH'
+      componentFlags: 0,
+      componentFlagsMask: 0
+    )
+    let audioUnit = try AudioUnitAdapter(componentDescription: acd, options: [])
+    let parameters = GainParameterSource()
+    audioUnit.configure(parameters: parameters, kernel: StoringKernel())
+    return (audioUnit, parameters)
+  }
+
+  @Test func restoringStateKeepsParameterValuesChangedAfterFactoryPreset() throws {
+    let (original, originalParameters) = try makeAudioUnit()
+    original.currentPreset = original.factoryPresets?[1]
+    #expect(originalParameters.gain.value == 0.5)
+    originalParameters.gain.value = 0.9
+    let state = try #require(original.fullState)
+
+    let (restored, restoredParameters) = try makeAudioUnit()
+    #expect(restoredParameters.gain.value == 0.25)
+    restored.fullState = state
+    #expect(restoredParameters.gain.value == 0.9)
+    #expect(restored.currentPreset?.number == 1)
+    #expect(restored.currentPreset?.name == "Half")
+  }
+
+  @Test func selectingFactoryPresetAppliesItsValues() throws {
+    let (audioUnit, parameters) = try makeAudioUnit()
+    #expect(parameters.gain.value == 0.25)
+    audioUnit.currentPreset = audioUnit.factoryPresets?[1]
+    #expect(parameters.gain.value == 0.5)
   }
 }
 

@@ -71,6 +71,10 @@ public final class AudioUnitAdapter: AUAudioUnit, @unchecked Sendable {
   private lazy var _inputBusses: AUAudioUnitBusArray = .init(audioUnit: self, busType: .input, busses: [inputBus])
   private lazy var _outputBusses: AUAudioUnitBusArray = .init(audioUnit: self, busType: .output, busses: [outputBus])
 
+  /// True while `fullState` is being restored. The restored state already holds the parameter values to use, so
+  /// changing `currentPreset` during this time must not apply the preset's values on top of them.
+  private var isRestoringState = false
+
   /**
    Construct new instance, throwing exception if there is an error doing so.
    
@@ -161,7 +165,7 @@ extension AudioUnitAdapter {
   /// property.
   @objc dynamic override public var currentPreset: AUAudioUnitPreset? {
     didSet {
-      if let preset = currentPreset {
+      if !isRestoringState, let preset = currentPreset {
         if preset.number >= 0 {
           parameters.useFactoryPreset(preset)
         }
@@ -193,6 +197,14 @@ extension AudioUnitAdapter {
     }
     set {
       super.fullState = newValue
+      if let state = newValue {
+        parameters.useUserPreset(from: state)
+      }
+
+      // Record the preset that was active when the state was saved, but keep the parameter values from the state since
+      // they may have been changed after the preset was applied.
+      isRestoringState = true
+      defer { isRestoringState = false }
       if let state = newValue,
          let name = state[kAUPresetNameKey] as? String,
          let number = state[kAUPresetNumberKey] as? NSNumber {
