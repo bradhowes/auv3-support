@@ -5,11 +5,14 @@ import AUv3Component
  Definitions for the runtime parameters of the DSP kernel.
  */
 public final class Parameters: NSObject, ParameterSource {
+  public typealias Address = AUv3Demo_ParameterAddress
+
+  private let definitions: [ParameterDefinition] = [
+    .defFloat("gain", localized: "Gain", address: Address.gain, range: 0.0...1.0, unit: .generic)
+  ]
 
   /// Array of AUParameter entities created from ParameterAddress value definitions.
-  public let parameters: [AUParameter] = AUv3Demo_ParameterAddress.allCases.map {
-    $0.parameterDefinition.parameter
-  }
+  public let parameters: [AUParameterAddress: AUParameter]
 
   /// Array of 2-tuple values that pair a factory preset name and its definition
   public let factoryPresetValues: [(name: String, preset: Preset)] = [
@@ -31,16 +34,27 @@ public final class Parameters: NSObject, ParameterSource {
    Create a new AUParameterTree for the defined kernel parameters.
    */
   override public init() {
-    parameterTree = AUParameterTree.createTree(withChildren: parameters)
+    let parameters = definitions.map(\.parameter)
+    self.parameters = Dictionary.init(uniqueKeysWithValues: definitions.map { ($0.address, $0.parameter)}
+    )
+    self.parameterTree = AUParameterTree.createTree(withChildren: parameters)
     super.init()
     installParameterValueFormatter()
   }
 }
 
 /// Provide easy access to the parameter(s) by attribute name
-extension ParameterSource {
+extension Parameters {
+
+  public subscript(_ address: Address) -> AUParameter {
+    guard let parameter = parameters[address.rawValue] else {
+      fatalError("Missing parameter for address \(address.rawValue)")
+    }
+    return parameter
+  }
+
   /// Obtain the gain parameter
-  public var gain: AUParameter { parameters[.gain] }
+  public var gain: AUParameter { self[.gain] }
 }
 
 extension Parameters {
@@ -51,16 +65,6 @@ extension Parameters {
     if preset.number >= 0 {
       setValues(factoryPresetValues[preset.number].preset)
     }
-  }
-
-  /**
-   Access an AUParameter via its address.
-
-   - parameter address: the address to look for
-   - returns: the AUParameter that was found
-   */
-  public subscript(address: AUv3Demo_ParameterAddress) -> AUParameter {
-    parameterTree.parameter(withAddress: address.parameterAddress) ?? missingParameter
   }
 
   private func installParameterValueFormatter() {
@@ -80,8 +84,6 @@ extension Parameters {
    AudioUnit.
    */
   public func setValues(_ preset: Preset) { gain.value = preset.gain }
-
-  private var missingParameter: AUParameter { fatalError() }
 }
 
 extension AUParameter: @retroactive AUParameterFormatting {
@@ -90,8 +92,4 @@ extension AUParameter: @retroactive AUParameterFormatting {
   public var unitSeparator: String { "" }
   public var suffix: String { makeFormattingSuffix(from: unitName) }
   public var stringFormatForDisplayValue: String { "%.2f" }
-}
-
-private extension Array where Element == AUParameter {
-  subscript(index: AUv3Demo_ParameterAddress) -> AUParameter { self[Int(index.rawValue)] }
 }

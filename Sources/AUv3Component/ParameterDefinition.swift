@@ -24,11 +24,11 @@ public struct ParameterDefinition {
   /// If true, show values on a log scale.
   public let logScale: Bool
 
-  public init(_ identifier: String, localized: String, address: ParameterAddressProvider, range: ClosedRange<AUValue>,
+  public init(_ identifier: String, localized: String, address: AUParameterAddress, range: ClosedRange<AUValue>,
               unit: AudioUnitParameterUnit, unitName: String?, ramping: Bool, logScale: Bool) {
     self.identifier = identifier
     self.localized = localized
-    self.address = address.parameterAddress
+    self.address = address
     self.range = range
     self.unit = unit
     self.unitName = unitName
@@ -44,10 +44,21 @@ public struct ParameterDefinition {
    - parameter address: the unique address for the parameter
    - returns: new ParameterDefinition instance
    */
-  public static func defBool(_ identifier: String, localized: String,
-                             address: ParameterAddressProvider) -> ParameterDefinition {
-    .init(identifier, localized: localized, address: address, range: 0.0...1.0, unit: .boolean, unitName: nil,
-          ramping: false, logScale: false)
+  public static func defBool<A: RawRepresentable>(
+    _ identifier: String,
+    localized: String,
+    address: A
+  ) -> ParameterDefinition where A.RawValue == AUParameterAddress {
+    .init(
+      identifier,
+      localized: localized,
+      address: address.rawValue,
+      range: 0.0...1.0,
+      unit: .boolean,
+      unitName: nil,
+      ramping: false,
+      logScale: false
+    )
   }
 
   /**
@@ -63,10 +74,17 @@ public struct ParameterDefinition {
    - parameter logScale: if true, then parameter values should increase in a logarithmic fashion
    - returns: new ParameterDefinition instance
    */
-  public static func defFloat(_ identifier: String, localized: String, address: ParameterAddressProvider,
-                              range: ClosedRange<AUValue>, unit: AudioUnitParameterUnit, unitName: String? = nil,
-                              ramping: Bool = true, logScale: Bool = false) -> ParameterDefinition {
-    .init(identifier, localized: localized, address: address, range: range, unit: unit, unitName: unitName,
+  public static func defFloat<A: RawRepresentable>(
+    _ identifier: String,
+    localized: String,
+    address: A,
+    range: ClosedRange<AUValue>,
+    unit: AudioUnitParameterUnit,
+    unitName: String? = nil,
+    ramping: Bool = true,
+    logScale: Bool = false
+  ) -> ParameterDefinition where A.RawValue == AUParameterAddress {
+    .init(identifier, localized: localized, address: address.rawValue, range: range, unit: unit, unitName: unitName,
           ramping: ramping, logScale: logScale)
   }
 
@@ -80,10 +98,23 @@ public struct ParameterDefinition {
    - parameter maxValue: the highest value of the parameter
    - returns: new ParameterDefinition instance
    */
-  public static func defPercent(_ identifier: String, localized: String, address: ParameterAddressProvider,
-                                minValue: AUValue = 0.0, maxValue: AUValue = 100.0) -> ParameterDefinition {
-    .init(identifier, localized: localized, address: address, range: minValue...maxValue, unit: .percent, unitName: nil,
-          ramping: true, logScale: false)
+  public static func defPercent<A: RawRepresentable>(
+    _ identifier: String,
+    localized: String,
+    address: A,
+    minValue: AUValue = 0.0,
+    maxValue: AUValue = 100.0
+  ) -> ParameterDefinition where A.RawValue == AUParameterAddress {
+    .init(
+      identifier,
+      localized: localized,
+      address: address.rawValue,
+      range: minValue...maxValue,
+      unit: .percent,
+      unitName: nil,
+      ramping: true,
+      logScale: false
+    )
   }
 
   /// Obtain an AUParameter using the attributes in the definition.

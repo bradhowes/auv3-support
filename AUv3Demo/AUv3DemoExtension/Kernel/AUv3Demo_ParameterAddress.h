@@ -2,6 +2,7 @@
 
 #include <AudioToolbox/AUParameters.h>
 
-typedef NS_ENUM(AUParameterAddress, AUv3Demo_ParameterAddress) {
-    gain = 0
+enum class AUv3Demo_ParameterAddress: AUParameterAddress
+{
+  gain = 12345
 };
