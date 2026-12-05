@@ -292,7 +292,11 @@ extension AudioUnitAdapter {
 extension AudioUnitAdapter {
 
   override public func parametersForOverview(withCount: Int) -> [NSNumber] {
-    parameters.parameters[0..<max(1, min(withCount, parameters.parameters.count))].map { NSNumber(value: $0.address) }
+    Array(parameters.parameterTree
+      .children
+      .compactMap { $0 as? AUParameter }
+      .map { NSNumber(value: $0.address) }
+      .prefix(withCount))
   }
 
   override public func supportedViewConfigurations(_ available: [AUAudioUnitViewConfiguration]) -> IndexSet {

@@ -12,8 +12,6 @@ public protocol ParameterSource {
   var parameterTree: AUParameterTree { get }
   /// Obtain a list of defined factory presets
   var factoryPresets: [AUAudioUnitPreset] { get }
-  /// Obtain a mapping of AUParameter entities that pertain to the audio component and are found in the parameter tree.
-  var parameters: [AUParameterAddress: AUParameter] { get }
 
   /**
    Apply the parameter settings found in the given factory preset.
@@ -41,14 +39,17 @@ public protocol ParameterSource {
 extension ParameterSource {
 
   public func storeParameters(into dict: inout [String: Any]) {
-    for parameter in parameters.values {
-      dict[parameter.identifier] = parameter.value
+    for parameter in parameterTree.children {
+      if let parameter = parameter as? AUParameter {
+        dict[parameter.identifier] = parameter.value
+      }
     }
   }
 
   public func useUserPreset(from dict: [String: Any]) {
-    for parameter in parameters.values {
-      if let value = dict[parameter.identifier] as? AUValue {
+    for parameter in parameterTree.children {
+      if let value = dict[parameter.identifier] as? AUValue,
+         let parameter = parameter as? AUParameter {
         parameter.value = value
       }
     }

@@ -11,8 +11,8 @@ public extension AUParameterTree {
    - returns: the found value
    */
   @inlinable
-  func parameter(source: ParameterAddressProvider) -> AUParameter? {
-    parameter(withAddress: source.parameterAddress)
+  func parameter<A: RawRepresentable>(source: A) -> AUParameter? where A.RawValue == AUParameterAddress {
+    parameter(withAddress: source.rawValue)
   }
 }
 

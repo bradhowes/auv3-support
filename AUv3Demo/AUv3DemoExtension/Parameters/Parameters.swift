@@ -7,13 +7,6 @@ import AUv3Component
 public final class Parameters: NSObject, ParameterSource {
   public typealias Address = AUv3Demo_ParameterAddress
 
-  private let definitions: [ParameterDefinition] = [
-    .defFloat("gain", localized: "Gain", address: Address.gain, range: 0.0...1.0, unit: .generic)
-  ]
-
-  /// Array of AUParameter entities created from ParameterAddress value definitions.
-  public let parameters: [AUParameterAddress: AUParameter]
-
   /// Array of 2-tuple values that pair a factory preset name and its definition
   public let factoryPresetValues: [(name: String, preset: Preset)] = [
     (name: "Default", preset: .init(gain: 0.34)),
@@ -34,10 +27,10 @@ public final class Parameters: NSObject, ParameterSource {
    Create a new AUParameterTree for the defined kernel parameters.
    */
   override public init() {
-    let parameters = definitions.map(\.parameter)
-    self.parameters = Dictionary.init(uniqueKeysWithValues: definitions.map { ($0.address, $0.parameter)}
-    )
-    self.parameterTree = AUParameterTree.createTree(withChildren: parameters)
+    let definitions: [ParameterDefinition] = [
+      .defFloat("gain", localized: "Gain", address: Address.gain, range: 0.0...1.0, unit: .generic)
+    ]
+    self.parameterTree = AUParameterTree.createTree(withChildren: definitions.map(\.parameter))
     super.init()
     installParameterValueFormatter()
   }
@@ -47,7 +40,7 @@ public final class Parameters: NSObject, ParameterSource {
 extension Parameters {
 
   public subscript(_ address: Address) -> AUParameter {
-    guard let parameter = parameters[address.rawValue] else {
+    guard let parameter = parameterTree.parameter(withAddress: address.rawValue) else {
       fatalError("Missing parameter for address \(address.rawValue)")
     }
     return parameter
