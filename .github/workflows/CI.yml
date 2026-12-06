@@ -8,12 +8,16 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: xcode-27
     steps:
+    - name: Clean Derived Data
+      run: |
+        rm -rf ~/Library/Developer/Xcode/DerivedData/*
+        rm -rf .DerivedData-iOS .DerivedData-macOS
     - name: Checkout
       uses: actions/checkout@v4
-    - name: Select Xcode 26.1.1
-      run: ls -l /Applications && sudo xcode-select -s /Applications/Xcode_26.1.1.app
+    - name: Select Xcode
+      run: ls -l /Applications && sudo xcode-select -s /Applications/Xcode_27.2.app
     - name: Build, test, and code coverage
       run: make
     - name: Create Coverage Badge

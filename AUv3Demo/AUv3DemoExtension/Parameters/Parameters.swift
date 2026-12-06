@@ -36,16 +36,7 @@ public final class Parameters: NSObject, ParameterSource {
   }
 }
 
-/// Provide easy access to the parameter(s) by attribute name
 extension Parameters {
-
-  public subscript(_ address: Address) -> AUParameter {
-    guard let parameter = parameterTree.parameter(withAddress: address.rawValue) else {
-      fatalError("Missing parameter for address \(address.rawValue)")
-    }
-    return parameter
-  }
-
   /// Obtain the gain parameter
   public var gain: AUParameter { self[.gain] }
 }

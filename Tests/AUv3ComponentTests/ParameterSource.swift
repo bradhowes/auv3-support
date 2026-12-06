@@ -3,7 +3,7 @@ import AudioToolbox.AUParameters
 import Testing
 @testable import AUv3Component
 
-private enum MockParameterAddress: AUParameterAddress, CaseIterable, ParameterAddressProvider {
+private enum MockParameterAddress: AUParameterAddress, CaseIterable {
   case p1 = 123
   case p2 = 124
   case p3 = 125
@@ -20,7 +20,6 @@ private struct MockPreset {
 private class MockParameterSource: ParameterSource {
   let parameterTree: AUParameterTree
   let factoryPresets: [AUAudioUnitPreset]
-  let parameters: [AUParameterAddress: AUParameter]
 
   let factoryPresetValues: [(name: String, preset: MockPreset)]
 
@@ -40,7 +39,6 @@ private class MockParameterSource: ParameterSource {
     )
 
     let parameters = [p1, p2, p3].map { $0.parameter }
-    self.parameters = [p1.address: p1.parameter, p2.address: p2.parameter, p3.address: p3.parameter]
     self.parameterTree = AUParameterTree.createTree(withChildren: parameters)
 
     let factoryPresetValues: [(name: String, preset: MockPreset)] = [
@@ -54,9 +52,9 @@ private class MockParameterSource: ParameterSource {
 
   func useFactoryPreset(_ preset: AUAudioUnitPreset) {
     let factoryPreset = factoryPresetValues[preset.number]
-    parameters[123]?.setValue(factoryPreset.preset.p1, originator: nil)
-    parameters[124]?.setValue(factoryPreset.preset.p2, originator: nil)
-    parameters[125]?.setValue(factoryPreset.preset.p3, originator: nil)
+    self[MockParameterAddress.p1].setValue(factoryPreset.preset.p1, originator: nil)
+    self[MockParameterAddress.p2].setValue(factoryPreset.preset.p2, originator: nil)
+    self[MockParameterAddress.p3].setValue(factoryPreset.preset.p3, originator: nil)
   }
 }
 

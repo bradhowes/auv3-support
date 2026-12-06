@@ -1,11 +1,11 @@
-// Copyright © 2025 Brad Howes. All rights reserved.
+// Copyright © 2025, 2026 Brad Howes. All rights reserved.
 
 import AudioToolbox.AUParameters
 
 public extension AUParameterTree {
 
   /**
-   Access parameter in tree via ParameterAddressProvider (eg enum).
+   Access parameter in tree via something that can be provide an AUParameterAddress via `rawValue`.
 
    - parameter source: entity containing the address to fetch
    - returns: the found value

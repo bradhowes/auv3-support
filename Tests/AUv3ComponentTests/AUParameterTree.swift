@@ -1,13 +1,9 @@
-// Copyright © 2020, 2024 Brad Howes. All rights reserved.
+// Copyright © 2020, 2024, 2026 Brad Howes. All rights reserved.
 
 import AudioToolbox
 
 @testable import AUv3Component
 import Testing
-
-fileprivate class MockProvider : ParameterAddressProvider {
-  var parameterAddress: AUParameterAddress = 123
-}
 
 private final class Context {
   let params: [AUParameter]
@@ -55,11 +51,6 @@ private final class Context {
   func processParameter(address: AUParameterAddress, value: AUValue) {
     notifier?(address, value)
   }
-}
-
-@Test func accessByParameterAddressProvider() {
-  let ctx = Context()
-  #expect(ctx.tree.parameter(source: MockProvider()) == ctx.params[0])
 }
 
 @Test func testParameterRange() {

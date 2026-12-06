@@ -38,6 +38,13 @@ public protocol ParameterSource {
 
 extension ParameterSource {
 
+  public subscript<A: RawRepresentable>(_ address: A) -> AUParameter where A.RawValue == AUParameterAddress {
+    guard let parameter = parameterTree.parameter(withAddress: address.rawValue) else {
+      fatalError("Missing parameter for address \(address.rawValue)")
+    }
+    return parameter
+  }
+
   public func storeParameters(into dict: inout [String: Any]) {
     for parameter in parameterTree.children {
       if let parameter = parameter as? AUParameter {
