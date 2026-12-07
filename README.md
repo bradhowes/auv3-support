@@ -79,7 +79,7 @@ Otherwise, the functionality remains pretty much the same between the two packag
 
 [ci]: https://github.com/bradhowes/auv3-support/actions/workflows/CI.yml
 [status]: https://github.com/bradhowes/auv3-support/actions/workflows/CI.yml/badge.svg
-[cov]: https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/bradhowes/8a47cae880f266d624470c768706af2c/raw/auv3-support-coverage.json
+[cov]: https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fbradhowes%2F8a47cae880f266d624470c768706af2c%2Fraw%2Fauv3-support-coverage.json
 [spi]: https://swiftpackageindex.com/bradhowes/auv3-support
 [spiv]: https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fbradhowes%2Fauv3-support%2Fbadge%3Ftype%3Dswift-versions
 [spip]: https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fbradhowes%2Fauv3-support%2Fbadge%3Ftype%3Dplatforms
