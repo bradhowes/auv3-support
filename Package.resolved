@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bradhowes/DSPHeaders",
       "state" : {
-        "revision" : "7c041459d7d3ee052eb5ecc527f43eda8e941cd2",
-        "version" : "2.1.0"
+        "revision" : "8e1aa432582cd798194af031a4604d3fe146236d",
+        "version" : "2.1.2"
       }
     },
     {

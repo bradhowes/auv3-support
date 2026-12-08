@@ -38,7 +38,7 @@ public final class Parameters: NSObject, ParameterSource {
 
 extension Parameters {
   /// Obtain the gain parameter
-  public var gain: AUParameter { self[.gain] }
+  public var gain: AUParameter { self[Address.gain] }
 }
 
 extension Parameters {
