@@ -1,22 +1,13 @@
 {
-  "originHash" : "9143bc3651d1c305ddf231f357b62908f33328666135aad1aaba4632b10f856b",
+  "originHash" : "5fe28d11b1906a775eb35176fc0782c41837632b3485e4c90b0ca3a91e636a6b",
   "pins" : [
-    {
-      "identity" : "auv3controls",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/bradhowes/AUv3Controls",
-      "state" : {
-        "revision" : "a96c90619d8d9f889f4db5bfdf9cfca68e173c7f",
-        "version" : "1.1.3"
-      }
-    },
     {
       "identity" : "brh-segmented-control",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bradhowes/brh-segmented-control",
       "state" : {
-        "revision" : "15a3bea1c993723b5f290d8ab4ff1061796dd97b",
-        "version" : "1.0.7"
+        "revision" : "afcb217ade5f68f2a366c9a6c5a5eeeec1791ad6",
+        "version" : "1.0.11"
       }
     },
     {

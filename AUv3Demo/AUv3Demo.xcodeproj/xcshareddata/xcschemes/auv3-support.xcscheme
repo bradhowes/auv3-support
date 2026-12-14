@@ -18,7 +18,7 @@
                BlueprintIdentifier = "AUv3Component"
                BuildableName = "AUv3Component"
                BlueprintName = "AUv3Component"
-               ReferencedContainer = "container:">
+               ReferencedContainer = "container:..">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -32,7 +32,7 @@
                BlueprintIdentifier = "AUv3Host"
                BuildableName = "AUv3Host"
                BlueprintName = "AUv3Host"
-               ReferencedContainer = "container:">
+               ReferencedContainer = "container:..">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -46,7 +46,7 @@
                BlueprintIdentifier = "AUv3Shared"
                BuildableName = "AUv3Shared"
                BlueprintName = "AUv3Shared"
-               ReferencedContainer = "container:">
+               ReferencedContainer = "container:..">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -65,7 +65,7 @@
                BlueprintIdentifier = "AUv3ComponentTests"
                BuildableName = "AUv3ComponentTests"
                BlueprintName = "AUv3ComponentTests"
-               ReferencedContainer = "container:">
+               ReferencedContainer = "container:..">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -75,7 +75,7 @@
                BlueprintIdentifier = "AUv3HostTests"
                BuildableName = "AUv3HostTests"
                BlueprintName = "AUv3HostTests"
-               ReferencedContainer = "container:">
+               ReferencedContainer = "container:..">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -85,7 +85,7 @@
                BlueprintIdentifier = "AUv3SharedTests"
                BuildableName = "AUv3SharedTests"
                BlueprintName = "AUv3SharedTests"
-               ReferencedContainer = "container:">
+               ReferencedContainer = "container:..">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -113,7 +113,7 @@
             BlueprintIdentifier = "AUv3Component"
             BuildableName = "AUv3Component"
             BlueprintName = "AUv3Component"
-            ReferencedContainer = "container:">
+            ReferencedContainer = "container:..">
          </BuildableReference>
       </MacroExpansion>
    </ProfileAction>

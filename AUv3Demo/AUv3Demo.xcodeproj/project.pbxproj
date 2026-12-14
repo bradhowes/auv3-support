@@ -7,13 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		BD13FCC12F291BEE00DB947F /* AUv3Controls in Frameworks */ = {isa = PBXBuildFile; productRef = BD13FCC02F291BEE00DB947F /* AUv3Controls */; };
-		BD14FD0430BB7DF600B6E735 /* AUv3Host in Frameworks */ = {isa = PBXBuildFile; productRef = BD14FD0330BB7DF600B6E735 /* AUv3Host */; };
-		BD14FD0630BB7DF600B6E735 /* AUv3Shared in Frameworks */ = {isa = PBXBuildFile; productRef = BD14FD0530BB7DF600B6E735 /* AUv3Shared */; };
-		BDAA5A7730C2C5EB00F57A96 /* AUv3Component in Frameworks */ = {isa = PBXBuildFile; productRef = BDAA5A7630C2C5EB00F57A96 /* AUv3Component */; };
-		BDAA5A7930C2C5EB00F57A96 /* AUv3Shared in Frameworks */ = {isa = PBXBuildFile; productRef = BDAA5A7830C2C5EB00F57A96 /* AUv3Shared */; };
+		BD4A243130D0142100A6DD64 /* AUv3Host in Frameworks */ = {isa = PBXBuildFile; productRef = BD4A243030D0142100A6DD64 /* AUv3Host */; };
+		BD4A243330D0142100A6DD64 /* AUv3Shared in Frameworks */ = {isa = PBXBuildFile; productRef = BD4A243230D0142100A6DD64 /* AUv3Shared */; };
+		BD4A243530D0143A00A6DD64 /* AUv3Component in Frameworks */ = {isa = PBXBuildFile; productRef = BD4A243430D0143A00A6DD64 /* AUv3Component */; };
+		BD4A243730D0143E00A6DD64 /* AUv3Shared in Frameworks */ = {isa = PBXBuildFile; productRef = BD4A243630D0143E00A6DD64 /* AUv3Shared */; };
+		BD4A243930D0145500A6DD64 /* AUv3Controls in Frameworks */ = {isa = PBXBuildFile; productRef = BD4A243830D0145500A6DD64 /* AUv3Controls */; };
 		BDF599B62E284D640093A134 /* AUv3DemoExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BDF599B52E284D640093A134 /* AUv3DemoExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		BDF59A162E2852430093A134 /* AUv3Controls in Frameworks */ = {isa = PBXBuildFile; productRef = BDF59A152E2852430093A134 /* AUv3Controls */; };
 		BDF59AE62E2990DD0093A134 /* DSPHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = BDF59AE52E2990DD0093A134 /* DSPHeaders */; };
 /* End PBXBuildFile section */
 
@@ -114,9 +113,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BD13FCC12F291BEE00DB947F /* AUv3Controls in Frameworks */,
-				BD14FD0430BB7DF600B6E735 /* AUv3Host in Frameworks */,
-				BD14FD0630BB7DF600B6E735 /* AUv3Shared in Frameworks */,
+				BD4A243330D0142100A6DD64 /* AUv3Shared in Frameworks */,
+				BD4A243130D0142100A6DD64 /* AUv3Host in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -138,10 +136,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BDAA5A7930C2C5EB00F57A96 /* AUv3Shared in Frameworks */,
-				BDF59A162E2852430093A134 /* AUv3Controls in Frameworks */,
+				BD4A243730D0143E00A6DD64 /* AUv3Shared in Frameworks */,
 				BDF59AE62E2990DD0093A134 /* DSPHeaders in Frameworks */,
-				BDAA5A7730C2C5EB00F57A96 /* AUv3Component in Frameworks */,
+				BD4A243530D0143A00A6DD64 /* AUv3Component in Frameworks */,
+				BD4A243930D0145500A6DD64 /* AUv3Controls in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -201,9 +199,8 @@
 			);
 			name = AUv3Demo;
 			packageProductDependencies = (
-				BD13FCC02F291BEE00DB947F /* AUv3Controls */,
-				BD14FD0330BB7DF600B6E735 /* AUv3Host */,
-				BD14FD0530BB7DF600B6E735 /* AUv3Shared */,
+				BD4A243030D0142100A6DD64 /* AUv3Host */,
+				BD4A243230D0142100A6DD64 /* AUv3Shared */,
 			);
 			productName = AUv3Demo;
 			productReference = BDF599792E284D630093A134 /* AUv3Demo.app */;
@@ -272,10 +269,10 @@
 			);
 			name = AUv3DemoExtension;
 			packageProductDependencies = (
-				BDF59A152E2852430093A134 /* AUv3Controls */,
 				BDF59AE52E2990DD0093A134 /* DSPHeaders */,
-				BDAA5A7630C2C5EB00F57A96 /* AUv3Component */,
-				BDAA5A7830C2C5EB00F57A96 /* AUv3Shared */,
+				BD4A243430D0143A00A6DD64 /* AUv3Component */,
+				BD4A243630D0143E00A6DD64 /* AUv3Shared */,
+				BD4A243830D0145500A6DD64 /* AUv3Controls */,
 			);
 			productName = AUv3DemoExtension;
 			productReference = BDF599B52E284D640093A134 /* AUv3DemoExtension.appex */;
@@ -317,8 +314,8 @@
 			mainGroup = BDF599702E284D630093A134;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				BD13FCBF2F291BEE00DB947F /* XCRemoteSwiftPackageReference "AUv3Controls" */,
-				BDAA5A7530C2C5CB00F57A96 /* XCLocalSwiftPackageReference "../../auv3-support" */,
+				BD4A23EC30D0135C00A6DD64 /* XCLocalSwiftPackageReference "../../auv3-support" */,
+				BD4A23ED30D0138800A6DD64 /* XCLocalSwiftPackageReference "../../AUv3Controls" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BDF5997A2E284D630093A134 /* Products */;
@@ -326,9 +323,9 @@
 			projectRoot = "";
 			targets = (
 				BDF599782E284D630093A134 /* AUv3Demo */,
+				BDF599B42E284D640093A134 /* AUv3DemoExtension */,
 				BDF5999E2E284D640093A134 /* AUv3DemoTests */,
 				BDF599A82E284D640093A134 /* AUv3DemoUITests */,
-				BDF599B42E284D640093A134 /* AUv3DemoExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -932,47 +929,40 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		BDAA5A7530C2C5CB00F57A96 /* XCLocalSwiftPackageReference "../../auv3-support" */ = {
+		BD4A23EC30D0135C00A6DD64 /* XCLocalSwiftPackageReference "../../auv3-support" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../auv3-support";
 		};
+		BD4A23ED30D0138800A6DD64 /* XCLocalSwiftPackageReference "../../AUv3Controls" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../AUv3Controls;
+		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		BD13FCBF2F291BEE00DB947F /* XCRemoteSwiftPackageReference "AUv3Controls" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/bradhowes/AUv3Controls";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.2.1;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
 /* Begin XCSwiftPackageProductDependency section */
-		BD13FCC02F291BEE00DB947F /* AUv3Controls */ = {
+		BD4A243030D0142100A6DD64 /* AUv3Host */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = BD13FCBF2F291BEE00DB947F /* XCRemoteSwiftPackageReference "AUv3Controls" */;
-			productName = AUv3Controls;
-		};
-		BD14FD0330BB7DF600B6E735 /* AUv3Host */ = {
-			isa = XCSwiftPackageProductDependency;
+			package = BD4A23EC30D0135C00A6DD64 /* XCLocalSwiftPackageReference "../../auv3-support" */;
 			productName = AUv3Host;
 		};
-		BD14FD0530BB7DF600B6E735 /* AUv3Shared */ = {
+		BD4A243230D0142100A6DD64 /* AUv3Shared */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = BD4A23EC30D0135C00A6DD64 /* XCLocalSwiftPackageReference "../../auv3-support" */;
 			productName = AUv3Shared;
 		};
-		BDAA5A7630C2C5EB00F57A96 /* AUv3Component */ = {
+		BD4A243430D0143A00A6DD64 /* AUv3Component */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = BD4A23EC30D0135C00A6DD64 /* XCLocalSwiftPackageReference "../../auv3-support" */;
 			productName = AUv3Component;
 		};
-		BDAA5A7830C2C5EB00F57A96 /* AUv3Shared */ = {
+		BD4A243630D0143E00A6DD64 /* AUv3Shared */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = BD4A23EC30D0135C00A6DD64 /* XCLocalSwiftPackageReference "../../auv3-support" */;
 			productName = AUv3Shared;
 		};
-		BDF59A152E2852430093A134 /* AUv3Controls */ = {
+		BD4A243830D0145500A6DD64 /* AUv3Controls */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = BD4A23ED30D0138800A6DD64 /* XCLocalSwiftPackageReference "../../AUv3Controls" */;
 			productName = AUv3Controls;
 		};
 		BDF59AE52E2990DD0093A134 /* DSPHeaders */ = {

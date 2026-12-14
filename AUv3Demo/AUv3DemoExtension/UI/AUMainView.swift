@@ -29,7 +29,6 @@ struct AUMainView: View {
         KnobView(store: gainStore)
           .frame(maxWidth: knobWidth)
       }
-      .knobValueEditor()
       .auv3ControlsTheme(Theme())
     }
   }
