@@ -1,6 +1,7 @@
 // Copyright © 2025 Brad Howes. All rights reserved.
 
 import AudioToolbox.AudioUnit
+import AUv3Controls
 import ComposableArchitecture
 import SwiftUI
 
@@ -10,8 +11,7 @@ private let clearmark = Image.filledRect(size: .init(width: 20, height: 20))
 public struct PresetsMenu: View {
 
   @Bindable private var store: StoreOf<PresetsFeature>
-  @Environment(\.themeControlColor) private var themeControlColor: Color
-  @Environment(\.themeLabelColor) private var themeLabelColor: Color
+  @Environment(\.auv3ControlsTheme) private var theme
 
   public init(store: StoreOf<PresetsFeature>) {
     self.store = store
@@ -61,7 +61,7 @@ public struct PresetsMenu: View {
       commands
     } label: {
       Text(store.currentPresetName)
-        .tint(themeLabelColor)
+        .tint(theme.colors.text)
         .font(.callout)
         .lineLimit(1)
     }
@@ -108,7 +108,7 @@ public struct PresetsMenu: View {
       EmptyView()
     }
     .pickerStyle(.segmented)
-    .tint(themeControlColor)
+    .tint(theme.colors.text)
   }
 
   private func pickerEntry(preset: AUAudioUnitPreset) -> some View {
@@ -117,7 +117,7 @@ public struct PresetsMenu: View {
     } icon: {
       store.currentPresetNumber == preset.number ? checkmark : clearmark
     }
-    .tint(preset.number == store.currentPresetNumber ? themeLabelColor : nil)
+    .tint(preset.number == store.currentPresetNumber ? theme.colors.text : nil)
     .tag(preset.number)
   }
 }

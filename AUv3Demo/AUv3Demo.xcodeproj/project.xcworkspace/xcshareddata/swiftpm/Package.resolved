@@ -1,6 +1,15 @@
 {
-  "originHash" : "5fe28d11b1906a775eb35176fc0782c41837632b3485e4c90b0ca3a91e636a6b",
+  "originHash" : "3467dde4392e2baa1a44fcb39b077904438dbd8f91c368e2d6335ce4590d87f2",
   "pins" : [
+    {
+      "identity" : "auv3controls",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bradhowes/AUv3Controls",
+      "state" : {
+        "revision" : "2e3ae9c8bacf29b99598013669f396796d01df9b",
+        "version" : "2.1.0"
+      }
+    },
     {
       "identity" : "brh-segmented-control",
       "kind" : "remoteSourceControl",
@@ -152,6 +161,15 @@
       "state" : {
         "revision" : "3552faf8a6c18ce896ec5a72bd8c34755f0f03e0",
         "version" : "2.10.1"
+      }
+    },
+    {
+      "identity" : "swift-snapshot-testing",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-snapshot-testing",
+      "state" : {
+        "revision" : "1488390b0735e726564b948bf08b384398bdab5c",
+        "version" : "1.19.7"
       }
     },
     {

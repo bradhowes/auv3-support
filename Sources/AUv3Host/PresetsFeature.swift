@@ -343,6 +343,5 @@ struct PresetsViewPreview: PreviewProvider {
       PresetsMenu(store: store)
       Spacer()
     }
-    .environment(\.tintColor, .green)
   }
 }

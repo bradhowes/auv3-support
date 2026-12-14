@@ -13,8 +13,9 @@ let package = Package(
   dependencies: [
     .package(url: "https://github.com/bradhowes/brh-segmented-control", from: "1.0.11"),
     .package(url: "https://github.com/bradhowes/DSPHeaders", from: "2.1.0"),
+    .package(url: "https://github.com/bradhowes/AUv3Controls", from: "2.0.0"),
     .package(url: "https://github.com/apple/swift-docc-plugin", from: "1.0.0"),
-    .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.20.0"),
+    .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.20.0")
     // .package(path: "../DSPHeaders")
   ],
   targets: [
@@ -24,7 +25,8 @@ let package = Package(
         "AUv3Component",
         "AUv3Shared",
         .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
-        .product(name: "BRHSegmentedControl", package: "brh-segmented-control")
+        .product(name: "BRHSegmentedControl", package: "brh-segmented-control"),
+        .product(name: "AUv3Controls", package: "AUv3Controls")
       ],
       resources: [.process("Resources")],
       swiftSettings: [

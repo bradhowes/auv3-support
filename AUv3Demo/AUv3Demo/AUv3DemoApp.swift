@@ -1,3 +1,4 @@
+import AUv3Controls
 import AUv3Host
 import AUv3Shared
 import AudioToolbox
@@ -36,7 +37,7 @@ struct AUv3DemoApp: App {
   }
 
   var body: some Scene {
-    HostScene(config: config, store: store)
+    HostScene(store: store)
   }
 }
 

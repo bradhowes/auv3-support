@@ -1,5 +1,6 @@
 import Foundation
 import AVFoundation
+import AUv3Controls
 import SwiftUI
 import Testing
 
@@ -14,8 +15,6 @@ import Testing
     componentFlagsMask: 0
   )
 
-  let themeControlColor: Color = .red
-  let themeLabelColor: Color = .yellow
   let appStoreVisitor: (URL) -> Void = { _ in }
 
   let config = HostConfig(
@@ -24,8 +23,7 @@ import Testing
     appStoreId: "appStoreId",
     componentDescription: acd,
     sampleLoop: .sample1,
-    themeControlColor: themeControlColor,
-    themeLabelColor: themeLabelColor,
+    theme: Theme(),
     appStoreVisitor: appStoreVisitor,
     maxWait: .seconds(12),
     alwaysShowNotice: true,
@@ -37,8 +35,6 @@ import Testing
   #expect(config.appStoreId == "appStoreId")
   #expect(config.componentDescription == acd)
   #expect(config.sampleLoop == .sample1)
-  #expect(config.themeControlColor == themeControlColor)
-  #expect(config.themeLabelColor == themeLabelColor)
   #expect(config.maxWait == .seconds(12))
   #expect(config.alwaysShowNotice)
   #expect(config.initialNotice == "This is the initial notice")

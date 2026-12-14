@@ -1,5 +1,6 @@
 // Copyright © 2025 Brad Howes. All rights reserved.
 
+import AUv3Controls
 import CoreAudioKit
 import SwiftUI
 
@@ -21,8 +22,7 @@ public struct HostConfig {
   public let appStoreId: String
   public let componentDescription: AudioComponentDescription
   public let sampleLoop: SampleLoop
-  public let themeControlColor: Color
-  public let themeLabelColor: Color
+  public let theme: Theme
   public let appStoreVisitor: ((URL) -> Void)?
   public let maxWait: Duration
   public let alwaysShowNotice: Bool
@@ -37,8 +37,7 @@ public struct HostConfig {
    - parameter appStoreId: the app store ID for the audio unit
    - parameter componentDescription: the description of the audio unit used to find it on the device
    - parameter sampleLoop: the sample loop to play
-   - parameter themeControlColor: color to use for control tinting
-   - parameter themeLabelColor: color to use for the control labels
+   - parameter theme: the theme to use for control coloring and text fonts
    - parameter appStoreVisitor: the closure to invoke to visit the app store and view the page for the audio unit
    - parameter maxWait: max time to wait for a result in an AUv3 component query
    - parameter alwaysShowNotice: true if always showing the 'about' notice instead of just the first time app is run
@@ -51,7 +50,7 @@ public struct HostConfig {
     appStoreId: String,
     componentDescription: AudioComponentDescription,
     sampleLoop: SampleLoop,
-    themeControlColor: Color? = nil,
+    theme: Theme = Theme(),
     themeLabelColor: Color? = nil,
     appStoreVisitor: ((URL) -> Void)? = nil,
     maxWait: Duration = .seconds(10),
@@ -64,8 +63,7 @@ public struct HostConfig {
     self.appStoreId = appStoreId
     self.componentDescription = componentDescription
     self.sampleLoop = sampleLoop
-    self.themeControlColor = themeControlColor ?? Color("controlForegroundColor", bundle: .main)
-    self.themeLabelColor = themeLabelColor ?? Color("textColor", bundle: .main)
+    self.theme = theme
     self.appStoreVisitor = appStoreVisitor
     self.maxWait = maxWait
     self.alwaysShowNotice = alwaysShowNotice

@@ -1,5 +1,6 @@
 // Copyright © 2025 Brad Howes. All rights reserved.
 
+import AUv3Controls
 import AUv3Shared
 import AVFoundation
 import ComposableArchitecture
@@ -97,7 +98,7 @@ public struct EngineFeature {
 
 public struct EngineView: View {
   private let store: StoreOf<EngineFeature>
-  @Environment(\.themeControlColor) var themeControlColor: Color
+  @Environment(\.auv3ControlsTheme) var theme
   private var disabled: Bool { !store.isEnabled }
 
   public init(store: StoreOf<EngineFeature>) {
@@ -137,14 +138,14 @@ public struct EngineView: View {
 }
 
 struct ControlButton: ButtonStyle {
-  @Environment(\.themeControlColor) var themeControlColor: Color
+  @Environment(\.auv3ControlsTheme) var theme
 
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
       .frame(width: 16, height: 16)
       .padding(12)
       .background(.black)
-      .foregroundStyle(themeControlColor)
+      .foregroundStyle(theme.colors.text)
       .imageScale(.large)
   }
 }
@@ -158,7 +159,7 @@ struct EngineViewPreview: PreviewProvider {
   static var previews: some View {
     VStack {
       EngineView(store: store)
-        .environment(\.themeControlColor, .cyan)
+        .environment(\.auv3ControlsTheme, Theme())
     }
   }
 }

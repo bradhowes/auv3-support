@@ -6,7 +6,6 @@ import SwiftUI
 
 public struct PresetsFactorySegmentedControl: View {
   @Bindable private var store: StoreOf<PresetsFeature>
-  @Environment(\.themeControlColor) private var themeControlColor
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   private var factoryPresetCount: Int {
     let count = horizontalSizeClass == .compact ? min(store.factoryPresets.count, 5) : store.factoryPresets.count

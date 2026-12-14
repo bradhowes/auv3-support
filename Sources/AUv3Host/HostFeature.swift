@@ -1,5 +1,6 @@
 // Copyright © 2025 Brad Howes. All rights reserved.
 
+import AUv3Controls
 import AUv3Shared
 import AVFoundation
 import ComposableArchitecture
@@ -8,18 +9,17 @@ import SwiftUI
 import SwiftNavigation
 
 /**
- Feature that acts as a very basic AUv3 host. It attempts to load a specific AUv3 instance defined by the `AudioComponentDescription`
- attribute found in a `HostConfig` instance. Once loaded, it wire the AUv3 component into an audio processing graph so that it will
- receive pre-recorded samples from an audio file and its rendered samples will go to the device's main speakers.
- Most of the work is done by child features.
+ Feature that acts as a very basic AUv3 host. It attempts to load a specific AUv3 instance defined by the
+ `AudioComponentDescription` attribute found in a `HostConfig` instance. Once loaded, it wire the AUv3 component into an
+ audio processing graph so that it will receive pre-recorded samples from an audio file and its rendered samples will go to
+ the device's main speakers. Most of the work is done by child features.
  */
 @Reducer
 public struct HostFeature {
 
   @ObservableState
   public struct State: Equatable {
-    let themeControlColor: Color
-    let themeLabelColor: Color
+    let theme: Theme
     let sampleLoop: SampleLoop
     let version: String
     let appStoreId: String
@@ -35,9 +35,7 @@ public struct HostFeature {
     public init(config: HostConfig) {
       let seenNotice = config.defaults.bool(forKey: "seenInitialNotice")
       config.defaults.set(true, forKey: "seenInitialNotice")
-
-      themeControlColor = config.themeControlColor
-      themeLabelColor = config.themeLabelColor
+      theme = config.theme
       sampleLoop = config.sampleLoop
       version = config.version
       appStoreId = config.appStoreId
@@ -176,7 +174,7 @@ public struct HostView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         Button(store.version) { store.send(.versionButtonTapped) }
-          .tint(store.themeLabelColor)
+          .tint(store.theme.colors.text)
           .font(.footnote)
           .padding([.trailing, .bottom], 8)
       }
@@ -223,12 +221,12 @@ public struct HostView: View {
           Button("OK") { store.send(.dismissNotice) }
         }
         .frame(maxWidth: maxFrameWidth)
-        .foregroundStyle(store.themeLabelColor)
+        .foregroundStyle(store.theme.colors.text)
         .padding(padding)
         .background(.black)
         .cornerRadius(cornerRadius)
         .overlay(RoundedRectangle(cornerRadius: cornerRadius)
-          .stroke(store.themeControlColor, lineWidth: borderWidth))
+          .stroke(store.theme.colors.controlForeground, lineWidth: borderWidth))
         spacer
       }
       spacer
@@ -241,22 +239,19 @@ public struct HostView: View {
  */
 public struct HostScene: Scene {
   @Bindable private var store: StoreOf<HostFeature>
-  private let config: HostConfig
   private let checkmark = Image(systemName: "checkmark")
   private let clearmark = Image.filledRect(size: .init(width: 20, height: 20))
 
-  public init(config: HostConfig, store: StoreOf<HostFeature>) {
+  public init(store: StoreOf<HostFeature>) {
     self.store = store
-    self.config = config
   }
 
   public var body: some Scene {
     WindowGroup {
       HostView(store: store)
         .padding(.top, 16)
-        .accentColor(config.themeLabelColor)
-        .environment(\.themeControlColor, config.themeControlColor)
-        .environment(\.themeLabelColor, config.themeLabelColor)
+        .accentColor(store.theme.colors.text)
+        .auv3ControlsTheme(store.theme)
     }
     .commands {
       CommandMenu("Actions") {
@@ -329,8 +324,6 @@ public struct HostScene: Scene {
   )
 
   HostView(store: Store(initialState: HostFeature.State(config: config)) { HostFeature() })
-    .accentColor(config.themeLabelColor)
-    .environment(\.themeControlColor, config.themeControlColor)
-    .environment(\.themeLabelColor, config.themeLabelColor)
+    .accentColor(config.theme.colors.text)
     .environment(\.colorScheme, .dark)
 }
