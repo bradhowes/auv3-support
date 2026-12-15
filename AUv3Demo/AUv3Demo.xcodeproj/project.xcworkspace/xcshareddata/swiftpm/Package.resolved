@@ -1,5 +1,5 @@
 {
-  "originHash" : "3467dde4392e2baa1a44fcb39b077904438dbd8f91c368e2d6335ce4590d87f2",
+  "originHash" : "254f42ccd8554a5142d00c952464dc8d1d8a2b59d0c0ff7b94f50531cd4f0685",
   "pins" : [
     {
       "identity" : "auv3controls",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/bradhowes/DSPHeaders",
       "state" : {
-        "revision" : "7c041459d7d3ee052eb5ecc527f43eda8e941cd2",
-        "version" : "2.1.0"
+        "revision" : "8e1aa432582cd798194af031a4604d3fe146236d",
+        "version" : "2.1.2"
       }
     },
     {

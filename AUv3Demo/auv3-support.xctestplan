@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "C98CCF7F-5E8F-4A01-8E34-121ACF9C3F3D",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:AUv3Demo.xcodeproj",
+        "identifier" : "BDF599A82E284D640093A134",
+        "name" : "AUv3DemoUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

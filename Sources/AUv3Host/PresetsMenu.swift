@@ -24,7 +24,7 @@ public struct PresetsMenu: View {
 #endif // os(iOS)
 #if os(macOS) || os(iPadOS)
       Text(store.currentPresetName)
-        .tint(themeLabelColor)
+        .tint(theme.colors.text)
         .font(.callout)
         .lineLimit(1)
 #endif // os(macOS) || os(iPadOS)

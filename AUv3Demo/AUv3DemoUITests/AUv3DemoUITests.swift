@@ -4,6 +4,8 @@ import SnapshotTesting
 import SwiftUI
 import XCTest
 
+#if os(iOS)
+
 extension XCTestCase {
   var waitforExistenceTimeout: Double { 10.0 }
   var imagePrecision: Float { 1.0 }
@@ -48,18 +50,85 @@ final class AUv3DemoUITests: XCTestCase {
     continueAfterFailure = false
     await MainActor.run {
       XCUIDevice.shared.appearance = .dark
+#if os(iOS)
       XCUIDevice.shared.orientation = .portrait
+#endif
     }
+  }
+
+  @MainActor
+  func disabled_testFirstTime_macOS() throws {
+    let app = XCUIApplication()
+    app.launch()
+    app.activate()
+    app.windows["AUv3Demo"].firstMatch.click()
+
+    let msg = app.staticTexts.element(boundBy: app.staticTexts.count - 1).value as! String
+    XCTAssertTrue(msg.contains("'B-Ray: AUv3DemoExtension' (v1.2.3)"))
+
+    // Host is disabled while the message is up.
+    XCTAssertTrue(app.buttons["Play"].firstMatch.isEnabled == false)
+    XCTAssertTrue(app.buttons["Bypass"].firstMatch.isEnabled == false)
+    // Preset labels in the segmented bar.
+    XCTAssertTrue(app.staticTexts["1"].firstMatch.isEnabled == false)
+    XCTAssertTrue(app.staticTexts["2"].firstMatch.isEnabled == false)
+    XCTAssertTrue(app.staticTexts["3"].firstMatch.isEnabled == false)
+    XCTAssertTrue(app.staticTexts["4"].firstMatch.isEnabled == false)
+
+    XCTAssertTrue(app.menuBarItems["Actions"].menuItems["Play"].isEnabled == false)
+    XCTAssertTrue(app.menuBarItems["Actions"].menuItems["Bypass"].isEnabled == false)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["New Preset"].isEnabled == false)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Rename"].isEnabled == false)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Update"].isEnabled == false)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Delete"].isEnabled == false)
+
+    // The prompt could be animating into view even while the OK button is available. Take a picture when it should be done.
+    delay(for: .animation)
+    let image1 = app.windows.firstMatch.screenshot().image
+    withSnapshotTesting(record: .failed) {
+      if !isOnGithub {
+        assertSnapshot(of: image1.sansStatusBar, as: snapshot)
+      }
+    }
+
+    // Dismiss the notice.
+    app.buttons["OK"].firstMatch.tap()
+    XCTAssertTrue(app.buttons["OK"].firstMatch.waitForNonExistence(timeout: waitforExistenceTimeout))
+
+    // print(app.debugDescription)
+
+    // Host controls are now enabled
+    XCTAssertTrue(app.buttons["Play"].firstMatch.isEnabled)
+    XCTAssertTrue(app.buttons["Bypass"].firstMatch.isEnabled)
+    XCTAssertTrue(app.staticTexts["1"].firstMatch.isEnabled)
+    XCTAssertTrue(app.staticTexts["2"].firstMatch.isEnabled)
+    XCTAssertTrue(app.staticTexts["3"].firstMatch.isEnabled)
+    XCTAssertTrue(app.staticTexts["4"].firstMatch.isEnabled)
+    XCTAssertTrue(app.buttons["Default"].firstMatch.isEnabled)
+
+    XCTAssertTrue(app.menuBarItems["Actions"].menuItems["Play"].isEnabled)
+    XCTAssertTrue(app.menuBarItems["Actions"].menuItems["Bypass"].isEnabled == false)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["New Preset"].isEnabled)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Rename"].isEnabled == false)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Update"].isEnabled == false)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Delete"].isEnabled == false)
+
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Default"].isEnabled) // current
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Full"].isEnabled)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["Half"].isEnabled)
+    XCTAssertTrue(app.menuBarItems["Presets"].menuItems["None"].isEnabled)
   }
 
   @MainActor
   func testFirstTime() throws {
     let app = XCUIApplication()
     app.launch()
+    app.activate()
+
+    print(app.debugDescription)
 
     // Wait for the initial message shown the first time the app is launched on a new device.
-    let ok = app.buttons["OK"].firstMatch
-    XCTAssertTrue(ok.waitForExistence(timeout: waitforExistenceTimeout))
+    XCTAssertTrue(app.buttons["OK"].firstMatch.waitForExistence(timeout: waitforExistenceTimeout))
 
     let msg = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "The AUv3 component")).firstMatch.label
     XCTAssertTrue(msg.contains("'B-Ray: AUv3DemoExtension' (v1.2.3)"))
@@ -85,8 +154,8 @@ final class AUv3DemoUITests: XCTestCase {
     }
 
     // Dismiss the notice.
-    ok.tap()
-    XCTAssertTrue(ok.waitForNonExistence(timeout: waitforExistenceTimeout))
+    app.buttons["OK"].firstMatch.tap()
+    XCTAssertTrue(app.buttons["OK"].firstMatch.waitForNonExistence(timeout: waitforExistenceTimeout))
 
     // print(app.debugDescription)
 
@@ -161,3 +230,5 @@ public extension UIImage {
     return croppedImage(inRect: .init(x: 0, y: height, width: self.size.width, height: self.size.height - height))
   }
 }
+
+#endif // os(iOS)

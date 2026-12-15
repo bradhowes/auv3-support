@@ -1,17 +1,21 @@
 PLATFORM_IOS = iOS Simulator,name=iPad mini (A20 Pro)
 IOS_SIM = 4DF1AA75-A2F8-4E1A-AF15-154F8671CBBC
 PLATFORM_MACOS = macOS
-SCHEME = auv3-support-Package
+SCHEME = auv3-support
 XCCOV = xcrun xccov view --report --only-targets
 COV = coverage
+COV_IOS = $(COV)/iOS
+COV_MACOS = $(COV)/macOS
 WORKSPACE = $(PWD)/.workspace
-BUILD_FLAGS = -skipMacroValidation \
+BUILD_FLAGS = -project AUv3Demo/AUv3Demo.xcodeproj \
+	      -skipMacroValidation \
 	      -skipPackagePluginValidation \
 	      -enableCodeCoverage YES \
 	      -collect-test-diagnostics never \
 	      -scheme $(SCHEME) \
 	      -clonedSourcePackagesDirPath "$(WORKSPACE)"
 
+# We *only* want xcbeautify when not running on Github so that we have the full log there and less clutter here.
 ifeq ($(GITHUB_ENV),)
 XCB = | xcbeautify --renderer github-actions
 endif
@@ -20,45 +24,49 @@ default: report
 
 report: percentage-iOS percentage-macOS
 	@if [[ -n "$$GITHUB_ENV" ]]; then \
-          echo "PERCENTAGE=$$(< $(COV)/percentage_iOS.txt)" >> $$GITHUB_ENV; \
+          echo "PERCENTAGE=$$(< $(COV_IOS)/percentage.txt)" >> $$GITHUB_ENV; \
 	fi
 
 percentage-iOS: coverage-iOS
-	awk '/ AUv3Shared / { print $$4 }' $(COV)/coverage_iOS.txt > $(COV)/percentage_iOS.txt
+	awk '/ AUv3Shared / { print $$4 }' $(COV_IOS)/coverage.txt > $(COV_IOS)/percentage.txt
+	@test -s $(COV_IOS)/percentage.txt || echo "*** AUv3Shared not in iOS coverage report"
 	echo "iOS Coverage Pct:"
-	cat $(COV)/percentage_iOS.txt
+	cat $(COV_IOS)/percentage.txt
 
 percentage-macOS: coverage-macOS
-	awk '/ AUv3Shared / { print $$4 }' $(COV)/coverage_macOS.txt > $(COV)/percentage_macOS.txt
+	awk '/ AUv3Shared / { print $$4 }' $(COV_MACOS)/coverage.txt > $(COV_MACOS)/percentage.txt
+	@test -s $(COV_MACOS)/percentage.txt || echo "*** AUv3Shared not in macOS coverage report"
 	echo "macOS Coverage Pct:"
-	cat $(COV)/percentage_macOS.txt
+	cat $(COV_MACOS)/percentage.txt
 
 coverage-iOS: test-iOS
-	-mkdir $(COV)
-	$(XCCOV) $(PWD)/.DerivedData-iOS/Logs/Test/*.xcresult > $(COV)/coverage_iOS.txt
+	$(XCCOV) $(COV_IOS)/TestResults.xcresult > $(COV_IOS)/coverage.txt
 	echo "iOS Coverage:"
-	cat $(COV)/coverage_iOS.txt
+	cat $(COV_IOS)/coverage.txt
 
 coverage-macOS: test-macOS
-	-mkdir $(COV)
-	$(XCCOV) $(PWD)/.DerivedData-macOS/Logs/Test/*.xcresult > $(COV)/coverage_macOS.txt
+	$(XCCOV) $(COV_MACOS)/TestResults.xcresult > $(COV_MACOS)/coverage.txt
 	echo "macOS Coverage:"
-	cat $(COV)/coverage_macOS.txt
+	cat $(COV_MACOS)/coverage.txt
 
 test-iOS:
-	rm -rf "$(PWD)/.DerivedData-iOS"
-	USE_UNSAFE_FLAGS="1" set -o pipefail && xcodebuild test \
+	-rm -rf "$(PWD)/.DerivedData-iOS" "$(COV_IOS)"
+	-mkdir -p "$(COV_IOS)"
+	xcrun xcodebuild test \
 		$(BUILD_FLAGS) \
 		-derivedDataPath "$(PWD)/.DerivedData-iOS" \
 		-destination platform="$(PLATFORM_IOS)" \
+		-resultBundlePath $(COV_IOS)/TestResults.xcresult \
 		$(XCB)
 
 test-macOS:
-	rm -rf "$(PWD)/.DerivedData-macOS"
-	USE_UNSAFE_FLAGS="1" set -o pipefail && xcodebuild test \
+	-rm -rf "$(PWD)/.DerivedData-macOS" "$(COV_MACOS)"
+	-mkdir -p "$(COV_MACOS)"
+	xcrun xcodebuild test \
 		$(BUILD_FLAGS) \
 		-derivedDataPath "$(PWD)/.DerivedData-macOS" \
 		-destination platform="$(PLATFORM_MACOS)" \
+		-resultBundlePath $(COV_MACOS)/TestResults.xcresult \
 		$(XCB)
 
 .PHONY: report test-iOS test-macOS coverage-iOS coverage-macOS coverage-iOS percentage-macOS percentage-iOS

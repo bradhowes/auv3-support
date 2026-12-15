@@ -49,6 +49,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		BD2E453830D04C49000696D1 /* auv3-support.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = "auv3-support.xctestplan"; sourceTree = "<group>"; };
 		BDF599792E284D630093A134 /* AUv3Demo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AUv3Demo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BDF599A92E284D640093A134 /* AUv3DemoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AUv3DemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BDF599B52E284D640093A134 /* AUv3DemoExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AUv3DemoExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -131,6 +132,7 @@
 		BDF599702E284D630093A134 = {
 			isa = PBXGroup;
 			children = (
+				BD2E453830D04C49000696D1 /* auv3-support.xctestplan */,
 				BDF599F12E284D8B0093A134 /* Config.xcconfig */,
 				BDF5997B2E284D630093A134 /* AUv3Demo */,
 				BDF599AC2E284D640093A134 /* AUv3DemoUITests */,
