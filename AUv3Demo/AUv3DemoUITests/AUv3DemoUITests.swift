@@ -177,7 +177,7 @@ final class AUv3DemoUITests: XCTestCase {
 
     // At start the "Default" preset is active ("1" button) with a value of 0.34
     XCTAssertTrue(app.buttons["Default"].firstMatch.exists)
-    XCTAssertEqual("0,34", app.otherElements["Gain"].value as! String)
+    XCTAssertEqual("0.34", app.otherElements["Gain"].value as! String)
 
     app.staticTexts["2"].firstMatch.tap()
 

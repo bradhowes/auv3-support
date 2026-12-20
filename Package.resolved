@@ -1,5 +1,5 @@
 {
-  "originHash" : "6805d6919f830675b6e306a67b96b0d35b2deb2e216e258d170838b1c4f5d585",
+  "originHash" : "9c004e0f0f14ba25908b9232747477998a98135ab5255bcc43827985e9648a05",
   "pins" : [
     {
       "identity" : "auv3controls",
@@ -179,6 +179,15 @@
       "state" : {
         "revision" : "3552faf8a6c18ce896ec5a72bd8c34755f0f03e0",
         "version" : "2.10.1"
+      }
+    },
+    {
+      "identity" : "swift-snapshot-testing",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-snapshot-testing",
+      "state" : {
+        "revision" : "1488390b0735e726564b948bf08b384398bdab5c",
+        "version" : "1.19.7"
       }
     },
     {

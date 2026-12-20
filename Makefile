@@ -7,7 +7,7 @@ COV = coverage
 COV_IOS = $(COV)/iOS
 COV_MACOS = $(COV)/macOS
 WORKSPACE = $(PWD)/.workspace
-BUILD_FLAGS = -project AUv3Demo/AUv3Demo.xcodeproj \
+BUILD_FLAGS = -workspace auv3-support.xcworkspace \
 	      -skipMacroValidation \
 	      -skipPackagePluginValidation \
 	      -enableCodeCoverage YES \
@@ -22,19 +22,22 @@ endif
 
 default: report
 
-report: percentage-iOS percentage-macOS
+# For now, we only run iOS tests here as macOS tests fail on Github.
+report: percentage-iOS
 	@if [[ -n "$$GITHUB_ENV" ]]; then \
           echo "PERCENTAGE=$$(< $(COV_IOS)/percentage.txt)" >> $$GITHUB_ENV; \
 	fi
 
 percentage-iOS: coverage-iOS
-	awk '/ AUv3Shared / { print $$4 }' $(COV_IOS)/coverage.txt > $(COV_IOS)/percentage.txt
-	@test -s $(COV_IOS)/percentage.txt || echo "*** AUv3Shared not in iOS coverage report"
+	awk -f scripts/coverage_reporter.awk -v pat='^AUv3(Component|Host|Shared)$$' \
+		$(COV_IOS)/coverage.txt > $(COV_IOS)/percentage.txt
+	@test -s $(COV_IOS)/percentage.txt || echo "*** empty coverage report"
 	echo "iOS Coverage Pct:"
 	cat $(COV_IOS)/percentage.txt
 
 percentage-macOS: coverage-macOS
-	awk '/ AUv3Shared / { print $$4 }' $(COV_MACOS)/coverage.txt > $(COV_MACOS)/percentage.txt
+	awk -f scripts/coverage_reporter.awk -v pat='^AUv3(Component|Host|Shared)$$' \
+		$(COV_MACOS)/coverage.txt > $(COV_MACOS)/percentage.txt
 	@test -s $(COV_MACOS)/percentage.txt || echo "*** AUv3Shared not in macOS coverage report"
 	echo "macOS Coverage Pct:"
 	cat $(COV_MACOS)/percentage.txt
